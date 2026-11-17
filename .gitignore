@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+# Datasets are downloaded, not committed; see README.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+.DS_Store
+*.egg-info/

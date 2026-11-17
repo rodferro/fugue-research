@@ -1,0 +1,64 @@
+id,collection,title,error,voices,pairs,meter,bars,n_parallel5,n_parallel8,n_strongDissonance,n_suspension,n_crossing,perBar_parallel5,perBar_parallel8,perBar_strongDissonance,perBar_suspension,perBar_crossing,perPairBar_parallel5,perPairBar_parallel8,perPairBar_strongDissonance,perPairBar_suspension,perPairBar_crossing,overlapsTrimmed,quantMaxError,notes
+BachJS-BWV1080-C01,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus I",,4,6,2/2,78,0,0,100,34,24,0,0,1.282,0.436,0.308,0.0,0.0,0.2137,0.0726,0.0513,0,0.0,
+BachJS-BWV1080-C02,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus II",,4,6,2/2,84,0,0,73,39,11,0,0,0.869,0.464,0.131,0.0,0.0,0.1448,0.0774,0.0218,0,0.0,
+BachJS-BWV1080-C03,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus III",,4,6,2/2,72,0,0,49,45,0,0,0,0.681,0.625,0,0.0,0.0,0.1134,0.1042,0.0,0,0.0,
+BachJS-BWV1080-C04,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus IV",,4,6,2/2,138,0,1,80,62,18,0,0.007,0.58,0.449,0.13,0.0,0.0012,0.0966,0.0749,0.0217,0,0.0,
+BachJS-BWV1080-C05,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus V",,4,6,4/4,90,0,0,116,57,30,0,0,1.289,0.633,0.333,0.0,0.0,0.2148,0.1056,0.0556,0,0.0,dropped 8 notes where a part had two voices at once
+BachJS-BWV1080-C06,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus VI in French Style",,4,6,4/4,79,0,0,79,27,40,0,0,1,0.342,0.506,0.0,0.0,0.1667,0.057,0.0844,0,0.0,dropped 14 notes where a part had two voices at once
+BachJS-BWV1080-C07,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus VII in Augmentation and Diminution",,4,6,4/4,61,0,0,81,27,80,0,0,1.328,0.443,1.311,0.0,0.0,0.2213,0.0738,0.2186,0,0.0,dropped 46 notes where a part had two voices at once
+BachJS-BWV1080-C08,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus VIII Triple Fugue",,3,3,2/2,187.5,0,1,138,99,19,0,0.005,0.736,0.528,0.101,0.0,0.0018,0.2453,0.176,0.0338,0,0.0,
+BachJS-BWV1080-C09,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus IX Double Fugue at the Twelfth",,4,6,4/4,130,1,0,232,51,34,0.008,0,1.785,0.392,0.262,0.0013,0.0,0.2974,0.0654,0.0436,0,0.0,
+BachJS-BWV1080-C10,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus X Double Fugue at the Tenth",,4,6,4/4,119.5,0,0,130,64,15,0,0,1.088,0.536,0.126,0.0,0.0,0.1813,0.0893,0.0209,0,0.0,
+BachJS-BWV1080-C11,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus XI Quadruple Fugue",,4,6,2/2,184,1,0,202,100,34,0.005,0,1.098,0.543,0.185,0.0009,0.0,0.183,0.0906,0.0308,0,0.0,
+BachJS-BWV1080-C16,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus XVI",,3,3,2/2,71.75,1,0,2,2,15,0.014,0,0.028,0.028,0.209,0.0046,0.0,0.0093,0.0093,0.0697,0,0.0,
+BachJS-BWV1080-C17,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus XVII",,4,6,2/2,71.75,2,5,19,9,232,0.028,0.07,0.265,0.125,3.233,0.0046,0.0116,0.0441,0.0209,0.5389,0,0.0,
+BachJS-BWV1080-C18,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus XVIII",,4,6,3/2,56,0,1,18,1,93,0,0.018,0.321,0.018,1.661,0.0,0.003,0.0536,0.003,0.2768,0,0.0,
+BachJS-BWV1080-C19,bach_js/kunst_der_fuge,"Kunst der Fuge, BWV 1080 – Contrapunctus XIX Quadruple Fugue on the name B-A-C-H",,4,6,4/4,239,1,0,370,271,15,0.004,0,1.548,1.134,0.063,0.0007,0.0,0.258,0.189,0.0105,0,0.0,
+BachJS-BWV846-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.1 in C major, BWV 846",,4,6,4/4,27,0,0,56,21,5,0,0,2.074,0.778,0.185,0.0,0.0,0.3457,0.1296,0.0309,0,0.5,
+BachJS-BWV847-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.2 in C minor, BWV 847",,3,3,4/4,31,0,0,38,6,0,0,0,1.226,0.194,0,0.0,0.0,0.4086,0.0645,0.0,0,0.0,
+BachJS-BWV848-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.3 in C# major, BWV 848",,3,3,4/4,55,3,2,48,15,15,0.055,0.036,0.873,0.273,0.273,0.0182,0.0121,0.2909,0.0909,0.0909,0,0.0,dropped 3 notes where a part had two voices at once
+BachJS-BWV849-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.4 in C# minor, BWV 849",,5,10,2/2,115,0,1,115,123,38,0,0.009,1,1.07,0.33,0.0,0.0009,0.1,0.107,0.033,0,0.0,
+BachJS-BWV850-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.5 in D major, BWV 850",,4,6,4/4,27,0,1,18,19,4,0,0.037,0.667,0.704,0.148,0.0,0.0062,0.1111,0.1173,0.0247,0,0.0,
+BachJS-BWV851-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.6 in D minor, BWV 851",,3,3,3/4,44,1,0,35,13,5,0.023,0,0.795,0.295,0.114,0.0076,0.0,0.2652,0.0985,0.0379,0,0.0,dropped 5 notes where a part had two voices at once
+BachJS-BWV852-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.7 in Eb major, BWV 852",,3,3,4/4,37,0,0,38,10,0,0,0,1.027,0.27,0,0.0,0.0,0.3423,0.0901,0.0,0,0.0,dropped 4 notes where a part had two voices at once
+BachJS-BWV853-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.8 in Eb minor, BWV 853",,3,3,4/4,87,0,1,56,95,16,0,0.011,0.644,1.092,0.184,0.0,0.0038,0.2146,0.364,0.0613,0,0.0,
+BachJS-BWV854-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.9 in E major, BWV 854",,3,3,4/4,29,0,0,28,33,1,0,0,0.966,1.138,0.034,0.0,0.0,0.3218,0.3793,0.0115,0,0.0,
+BachJS-BWV855-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.10 in E minor, BWV 855",,2,1,3/4,41.333,0,27,5,2,0,0,0.653,0.121,0.048,0,0.0,0.6532,0.121,0.0484,0.0,0,0.0,
+BachJS-BWV856-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.11 in F major, BWV 856",,3,3,3/8,72,0,0,110,4,2,0,0,1.528,0.056,0.028,0.0,0.0,0.5093,0.0185,0.0093,0,0.0,
+BachJS-BWV857-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.12 in F minor, BWV 857",,4,6,4/4,58,0,0,72,71,31,0,0,1.241,1.224,0.534,0.0,0.0,0.2069,0.204,0.0891,0,0.0,
+BachJS-BWV858-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.13 in F# major, BWV 858",,3,3,4/4,35,0,0,19,23,19,0,0,0.543,0.657,0.543,0.0,0.0,0.181,0.219,0.181,0,0.0,
+BachJS-BWV859-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.14 in F# minor, BWV 859",,4,6,6/4,40,1,0,46,15,3,0.025,0,1.15,0.375,0.075,0.0042,0.0,0.1917,0.0625,0.0125,0,0.0,
+BachJS-BWV860-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.15 in G major, BWV 860",,3,3,6/8,86,1,1,28,33,1,0.012,0.012,0.326,0.384,0.012,0.0039,0.0039,0.1085,0.1279,0.0039,0,0.0,dropped 8 notes where a part had two voices at once
+BachJS-BWV861-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.16 in G minor, BWV 861",,4,6,4/4,34,0,0,41,22,14,0,0,1.206,0.647,0.412,0.0,0.0,0.201,0.1078,0.0686,0,0.0,
+BachJS-BWV862-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.17 in Ab major, BWV 862",,4,6,4/4,35,1,1,46,28,8,0.029,0.029,1.314,0.8,0.229,0.0048,0.0048,0.219,0.1333,0.0381,0,0.0,
+BachJS-BWV863-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.18 in G# minor, BWV 863",,4,6,4/4,41,0,0,37,58,1,0,0,0.902,1.415,0.024,0.0,0.0,0.1504,0.2358,0.0041,0,0.0,
+BachJS-BWV864-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.19 in A major, BWV 864",,3,3,9/8,53.667,0,1,24,81,4,0,0.019,0.447,1.509,0.075,0.0,0.0062,0.1491,0.5031,0.0248,0,0.0,
+BachJS-BWV865-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.20 in A minor, BWV 865",,4,6,4/4,87,1,0,143,66,45,0.011,0,1.644,0.759,0.517,0.0019,0.0,0.2739,0.1264,0.0862,0,0.0,dropped 29 notes where a part had two voices at once
+BachJS-BWV866-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.21 in Bb major, BWV 866",,3,3,3/4,48,2,1,39,0,6,0.042,0.021,0.813,0,0.125,0.0139,0.0069,0.2708,0.0,0.0417,0,0.0,
+BachJS-BWV867-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.22 in Bb minor, BWV 867",,5,10,2/2,75,0,0,58,63,5,0,0,0.773,0.84,0.067,0.0,0.0,0.0773,0.084,0.0067,0,0.0,
+BachJS-BWV868-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.23 in B major, BWV 868",,4,6,4/4,34,0,0,36,46,1,0,0,1.059,1.353,0.029,0.0,0.0,0.1765,0.2255,0.0049,0,0.0,
+BachJS-BWV869-2,bach_js/the_well-tempered_clavier_book_I,"Fugue N.24 in B minor, BWV 869",,4,6,4/4,76,1,0,121,122,47,0.013,0,1.592,1.605,0.618,0.0022,0.0,0.2654,0.2675,0.1031,0,0.0,dropped 7 notes where a part had two voices at once
+BachJS-BWV870-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.1 in C major, BWV 870",,3,3,2/4,83,0,0,49,17,3,0,0,0.59,0.205,0.036,0.0,0.0,0.1968,0.0683,0.012,0,0.0,dropped 2 notes where a part had two voices at once
+BachJS-BWV871-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.2 in C minor, BWV 871",,4,6,4/4,28,2,1,22,24,1,0.071,0.036,0.786,0.857,0.036,0.0119,0.006,0.131,0.1429,0.006,0,0.0,
+BachJS-BWV872-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.3  in C# major, BWV 872",,3,3,4/4,35,2,0,48,14,2,0.057,0,1.371,0.4,0.057,0.019,0.0,0.4571,0.1333,0.019,0,0.0,dropped 24 notes where a part had two voices at once
+BachJS-BWV873-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.4 in C# minor, BWV 873",,3,3,12/16,70.25,0,0,38,104,5,0,0,0.541,1.48,0.071,0.0,0.0,0.1803,0.4935,0.0237,0,0.0,
+BachJS-BWV874-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.5 in D major, BWV 874",,4,6,2/2,50,0,1,65,24,11,0,0.02,1.3,0.48,0.22,0.0,0.0033,0.2167,0.08,0.0367,0,0.0,
+BachJS-BWV875-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No. 6 in D minor, BWV 875",,3,3,4/4,27,0,0,11,42,3,0,0,0.407,1.556,0.111,0.0,0.0,0.1358,0.5185,0.037,0,0.0,
+BachJS-BWV876-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.7 in Eb major, BWV 876",,4,6,2/2,70,0,0,21,44,1,0,0,0.3,0.629,0.014,0.0,0.0,0.05,0.1048,0.0024,0,0.0,
+BachJS-BWV877-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.8 in D# minor, BWV 877",,4,6,4/4,46,0,0,37,97,6,0,0,0.804,2.109,0.13,0.0,0.0,0.1341,0.3514,0.0217,0,0.0,dropped 1 notes where a part had two voices at once
+BachJS-BWV878-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.9 in E major, BWV 878",,4,6,4/2,43,0,2,34,72,5,0,0.047,0.791,1.674,0.116,0.0,0.0078,0.1318,0.2791,0.0194,0,0.0,dropped 19 notes where a part had two voices at once
+BachJS-BWV879-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.10 in E minor, BWV 879",,3,3,2/2,87,0,0,54,12,56,0,0,0.621,0.138,0.644,0.0,0.0,0.2069,0.046,0.2146,0,0.0,dropped 4 notes where a part had two voices at once
+BachJS-BWV880-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.11 in F major, BWV 880",,3,3,6/16,98.667,1,0,53,46,0,0.01,0,0.537,0.466,0,0.0034,0.0,0.1791,0.1554,0.0,0,0.0,
+BachJS-BWV881-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.12 in F minor, BWV 881",,3,3,2/4,85.75,0,0,51,24,2,0,0,0.595,0.28,0.023,0.0,0.0,0.1983,0.0933,0.0078,0,0.0,
+BachJS-BWV882-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.13 in F# major, BWV 882",,3,3,2/2,84,0,0,6,48,4,0,0,0.071,0.571,0.048,0.0,0.0,0.0238,0.1905,0.0159,0,0.0,
+BachJS-BWV883-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.14 in F# minor, BWV 883",,3,3,4/4,70,2,0,71,78,4,0.029,0,1.014,1.114,0.057,0.0095,0.0,0.3381,0.3714,0.019,0,0.0,
+BachJS-BWV884-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.15 in G major, BWV 884",,3,3,3/8,72,0,0,55,23,0,0,0,0.764,0.319,0,0.0,0.0,0.2546,0.1065,0.0,0,0.0,
+BachJS-BWV885-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.16 in G minor, BWV 885",,4,6,3/4,83.333,1,0,85,40,8,0.012,0,1.02,0.48,0.096,0.002,0.0,0.17,0.08,0.016,0,0.0,
+BachJS-BWV886-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.17 in Ab major, BWV 886",,4,6,4/4,50,0,2,90,29,21,0,0.04,1.8,0.58,0.42,0.0,0.0067,0.3,0.0967,0.07,0,0.0,
+BachJS-BWV887-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.18 in G# minor, BWV 887",,3,3,6/8,143,0,0,79,96,2,0,0,0.552,0.671,0.014,0.0,0.0,0.1841,0.2238,0.0047,0,0.0,
+BachJS-BWV888-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.19 in A major, BWV 888",,3,3,4/4,29,0,0,29,8,0,0,0,1,0.276,0,0.0,0.0,0.3333,0.092,0.0,0,0.0,
+BachJS-BWV889-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.20 in A minor, BWV 889",,3,3,4/4,28,0,0,9,1,5,0,0,0.321,0.036,0.179,0.0,0.0,0.1071,0.0119,0.0595,0,0.0,dropped 8 notes where a part had two voices at once
+BachJS-BWV890-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.21 in Bb major, BWV 890",,3,3,3/4,93,0,0,101,49,3,0,0,1.086,0.527,0.032,0.0,0.0,0.362,0.1756,0.0108,0,0.0,
+BachJS-BWV891-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.22 in Bb minor, BWV 891",,4,6,3/2,101,0,0,77,78,1,0,0,0.762,0.772,0.01,0.0,0.0,0.1271,0.1287,0.0017,0,0.0,dropped 12 notes where a part had two voices at once
+BachJS-BWV892-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.23 in B major, BWV 892",,4,6,2/2,104,0,0,83,70,17,0,0,0.798,0.673,0.163,0.0,0.0,0.133,0.1122,0.0272,0,0.0,
+BachJS-BWV893-2,bach_js/the_well-tempered_clavier_book_II,"Fugue No.24 in B minor, BWV 893",,3,3,3/8,101,0,3,97,31,12,0,0.03,0.96,0.307,0.119,0.0,0.0099,0.3201,0.1023,0.0396,0,0.0,

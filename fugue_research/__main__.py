@@ -1,0 +1,63 @@
+"""Command line: python -m fugue_research <scan|ingest|rates> ..."""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+
+from .ingest import DEFAULT_EXCLUDE, DEFAULT_INCLUDE, ingest, read_pieces, scan
+from .rates import DEFAULT_CLI, CliError, RateOptions, compute_rates, markdown
+from .voices import DEFAULT_TPQ
+
+DEFAULT_FUGUE_LAB = os.environ.get("FUGUE_LAB", os.path.join(os.path.dirname(__file__), "..", "..", "fugue-lab"))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="fugue_research")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def filters(sp: argparse.ArgumentParser) -> None:
+        sp.add_argument("--include", default=DEFAULT_INCLUDE, help="regex on the path or metadata title; '' selects every score")
+        sp.add_argument("--exclude", default=DEFAULT_EXCLUDE, help="regex on the path or metadata title; '' excludes nothing")
+
+    s = sub.add_parser("scan", help="show what a dataset folder contains and what the filter selects")
+    s.add_argument("root")
+    filters(s)
+    s.add_argument("--show", type=int, default=15)
+
+    i = sub.add_parser("ingest", help="export selected scores (MusicXML or MIDI) as voice-separated JSONL")
+    i.add_argument("root")
+    i.add_argument("--out", default="data/processed/mcma-fugues.jsonl")
+    i.add_argument("--tpq", type=int, default=DEFAULT_TPQ, help="grid ticks per quarter note")
+    filters(i)
+
+    r = sub.add_parser("rates", help="voice-leading reference rates via fugue-cli")
+    r.add_argument("pieces", help="JSONL from `ingest`")
+    r.add_argument("--out", default="results/bach-reference-rates", help="output prefix for .csv/.json/.md")
+    r.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB, help="path to the fugue-lab repo (or set FUGUE_LAB)")
+    r.add_argument("--cli", default=DEFAULT_CLI, help="command that runs fugue-cli, executed in --fugue-lab")
+    r.add_argument("--beat", choices=["meter", "quarter"], default="meter", help="strong points: the meter's beat or every quarter")
+    r.add_argument("--bars", type=int, default=None, help="only the first N bars of each piece (rough exposition proxy)")
+    r.add_argument("--no-suspensions", action="store_true", help="count suspensions as strong-beat dissonances")
+    r.add_argument("--title", default="Reference rates")
+
+    a = p.parse_args(argv)
+    if a.cmd == "scan":
+        print(scan(a.root, a.include or None, a.exclude or None, a.show))
+    elif a.cmd == "ingest":
+        res = ingest(a.root, a.out, a.include or None, a.exclude or None, a.tpq)
+        print(f"{a.out}: {res['ok']} pieces written, {res['failed']} failed, of {res['selected']} selected")
+    elif a.cmd == "rates":
+        opts = RateOptions(beat=a.beat, bars=a.bars, suspensions=not a.no_suspensions)
+        try:
+            summary = compute_rates(read_pieces(a.pieces), os.path.abspath(a.fugue_lab), a.out, opts, a.cli, a.title)
+        except CliError as e:
+            print(f"fugue-cli failed: {e}", file=sys.stderr)
+            return 1
+        print(markdown(summary, a.title))
+        print(f"wrote {a.out}.csv, {a.out}.json, {a.out}.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

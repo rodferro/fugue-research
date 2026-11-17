@@ -1,0 +1,340 @@
+{
+  "all": {
+    "pieces": 63,
+    "bars": 4611.5,
+    "kinds": {
+      "parallel5": {
+        "count": 25,
+        "perBar": 0.0054,
+        "perPairBar": 0.0011,
+        "meanPerBar": 0.0071,
+        "medianPerBar": 0
+      },
+      "parallel8": {
+        "count": 53,
+        "perBar": 0.0115,
+        "perPairBar": 0.0024,
+        "meanPerBar": 0.0175,
+        "medianPerBar": 0
+      },
+      "strongDissonance": {
+        "count": 6143,
+        "perBar": 1.3321,
+        "perPairBar": 0.2743,
+        "meanPerBar": 1.2356,
+        "medianPerBar": 1.088
+      },
+      "suspension": {
+        "count": 3267,
+        "perBar": 0.7084,
+        "perPairBar": 0.1459,
+        "meanPerBar": 0.7171,
+        "medianPerBar": 0.647
+      },
+      "crossing": {
+        "count": 1103,
+        "perBar": 0.2392,
+        "perPairBar": 0.0493,
+        "meanPerBar": 0.2494,
+        "medianPerBar": 0.116
+      }
+    }
+  },
+  "byVoices": {
+    "2": {
+      "pieces": 1,
+      "bars": 41.333,
+      "kinds": {
+        "parallel5": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "parallel8": {
+          "count": 27,
+          "perBar": 0.6532,
+          "perPairBar": 0.6532,
+          "meanPerBar": 0.653,
+          "medianPerBar": 0.653
+        },
+        "strongDissonance": {
+          "count": 5,
+          "perBar": 0.121,
+          "perPairBar": 0.121,
+          "meanPerBar": 0.121,
+          "medianPerBar": 0.121
+        },
+        "suspension": {
+          "count": 2,
+          "perBar": 0.0484,
+          "perPairBar": 0.0484,
+          "meanPerBar": 0.048,
+          "medianPerBar": 0.048
+        },
+        "crossing": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        }
+      }
+    },
+    "3": {
+      "pieces": 28,
+      "bars": 1943.584,
+      "kinds": {
+        "parallel5": {
+          "count": 13,
+          "perBar": 0.0067,
+          "perPairBar": 0.0022,
+          "meanPerBar": 0.0086,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 10,
+          "perBar": 0.0051,
+          "perPairBar": 0.0017,
+          "meanPerBar": 0.0048,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 1745,
+          "perBar": 0.8978,
+          "perPairBar": 0.2993,
+          "meanPerBar": 0.8491,
+          "medianPerBar": 0.843
+        },
+        "suspension": {
+          "count": 1037,
+          "perBar": 0.5336,
+          "perPairBar": 0.1779,
+          "meanPerBar": 0.5324,
+          "medianPerBar": 0.3595
+        },
+        "crossing": {
+          "count": 204,
+          "perBar": 0.105,
+          "perPairBar": 0.035,
+          "meanPerBar": 0.1103,
+          "medianPerBar": 0.057
+        }
+      }
+    },
+    "4": {
+      "pieces": 32,
+      "bars": 2436.583,
+      "kinds": {
+        "parallel5": {
+          "count": 12,
+          "perBar": 0.0049,
+          "perPairBar": 0.0008,
+          "meanPerBar": 0.0064,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 15,
+          "perBar": 0.0062,
+          "perPairBar": 0.001,
+          "meanPerBar": 0.0095,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 3944,
+          "perBar": 1.6187,
+          "perPairBar": 0.2698,
+          "meanPerBar": 1.5309,
+          "medianPerBar": 1.517
+        },
+        "suspension": {
+          "count": 1994,
+          "perBar": 0.8184,
+          "perPairBar": 0.1364,
+          "meanPerBar": 0.8691,
+          "medianPerBar": 0.7595
+        },
+        "crossing": {
+          "count": 856,
+          "perBar": 0.3513,
+          "perPairBar": 0.0586,
+          "meanPerBar": 0.382,
+          "medianPerBar": 0.174
+        }
+      }
+    },
+    "5": {
+      "pieces": 2,
+      "bars": 190,
+      "kinds": {
+        "parallel5": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 1,
+          "perBar": 0.0053,
+          "perPairBar": 0.0005,
+          "meanPerBar": 0.0045,
+          "medianPerBar": 0.0045
+        },
+        "strongDissonance": {
+          "count": 449,
+          "perBar": 2.3632,
+          "perPairBar": 0.2363,
+          "meanPerBar": 2.4785,
+          "medianPerBar": 2.4785
+        },
+        "suspension": {
+          "count": 234,
+          "perBar": 1.2316,
+          "perPairBar": 0.1232,
+          "meanPerBar": 1.2075,
+          "medianPerBar": 1.2075
+        },
+        "crossing": {
+          "count": 43,
+          "perBar": 0.2263,
+          "perPairBar": 0.0226,
+          "meanPerBar": 0.1985,
+          "medianPerBar": 0.1985
+        }
+      }
+    }
+  },
+  "byCollection": {
+    "bach_js/kunst_der_fuge": {
+      "pieces": 15,
+      "bars": 1661.5,
+      "kinds": {
+        "parallel5": {
+          "count": 6,
+          "perBar": 0.0036,
+          "perPairBar": 0.0007,
+          "meanPerBar": 0.0039,
+          "medianPerBar": 0
+        },
+        "parallel8": {
+          "count": 8,
+          "perBar": 0.0048,
+          "perPairBar": 0.0009,
+          "meanPerBar": 0.0067,
+          "medianPerBar": 0
+        },
+        "strongDissonance": {
+          "count": 2680,
+          "perBar": 1.613,
+          "perPairBar": 0.2916,
+          "meanPerBar": 1.5519,
+          "medianPerBar": 1.548
+        },
+        "suspension": {
+          "count": 1045,
+          "perBar": 0.6289,
+          "perPairBar": 0.1137,
+          "meanPerBar": 0.5549,
+          "medianPerBar": 0.551
+        },
+        "crossing": {
+          "count": 660,
+          "perBar": 0.3972,
+          "perPairBar": 0.0718,
+          "meanPerBar": 0.5706,
+          "medianPerBar": 0.209
+        }
+      }
+    },
+    "bach_js/the_well-tempered_clavier_book_I": {
+      "pieces": 24,
+      "bars": 1268.0,
+      "kinds": {
+        "parallel5": {
+          "count": 11,
+          "perBar": 0.0087,
+          "perPairBar": 0.0017,
+          "meanPerBar": 0.0087,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 36,
+          "perBar": 0.0284,
+          "perPairBar": 0.0056,
+          "meanPerBar": 0.0345,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 1623,
+          "perBar": 1.28,
+          "perPairBar": 0.2525,
+          "meanPerBar": 1.1951,
+          "medianPerBar": 1.043
+        },
+        "suspension": {
+          "count": 1026,
+          "perBar": 0.8091,
+          "perPairBar": 0.1596,
+          "meanPerBar": 0.7679,
+          "medianPerBar": 0.7685
+        },
+        "crossing": {
+          "count": 271,
+          "perBar": 0.2137,
+          "perPairBar": 0.0422,
+          "meanPerBar": 0.1898,
+          "medianPerBar": 0.1195
+        }
+      }
+    },
+    "bach_js/the_well-tempered_clavier_book_II": {
+      "pieces": 24,
+      "bars": 1682.0,
+      "kinds": {
+        "parallel5": {
+          "count": 8,
+          "perBar": 0.0048,
+          "perPairBar": 0.0012,
+          "meanPerBar": 0.0075,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 9,
+          "perBar": 0.0054,
+          "perPairBar": 0.0013,
+          "meanPerBar": 0.0072,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 1840,
+          "perBar": 1.0939,
+          "perPairBar": 0.2717,
+          "meanPerBar": 1.0784,
+          "medianPerBar": 0.98
+        },
+        "suspension": {
+          "count": 1196,
+          "perBar": 0.7111,
+          "perPairBar": 0.1766,
+          "meanPerBar": 0.7677,
+          "medianPerBar": 0.6255
+        },
+        "crossing": {
+          "count": 172,
+          "perBar": 0.1023,
+          "perPairBar": 0.0254,
+          "meanPerBar": 0.1082,
+          "medianPerBar": 0.057
+        }
+      }
+    }
+  },
+  "failed": [],
+  "options": {
+    "beat": "quarter",
+    "bars": null,
+    "suspensions": true
+  }
+}
