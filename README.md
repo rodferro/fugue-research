@@ -82,6 +82,16 @@ and the countersubject, and compares Bach's answers with Fugue Lab's
 `makeAnswer`. `rates --exposition` rates only each complete exposition.
 See `results/2026-11-18-entry-finder.md`.
 
+## Held-out test (engine on Bach's subjects)
+
+```bash
+python -m fugue_research heldout            # → results/heldout-{bach,engine}.{csv,json,md}
+```
+
+Generates an exposition from each of Bach's subjects (same voices and entry
+order; subject lengths from Algomus where available) and rates both sides
+with the same report. See `results/2026-11-18-heldout.md`.
+
 ## How scores are read
 
 MusicXML (`fugue_research/musicxml.py`): one voice per part, in sounding

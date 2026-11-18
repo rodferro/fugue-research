@@ -33,7 +33,7 @@ class RateOptions:
     classify: bool = True  # False: one strongDissonance count, as before 2026-11-18
     meters: tuple[str, ...] = ()  # only pieces in these time signatures, e.g. ("4/4",); empty = all
     exposition: dict | None = None  # piece id -> exposition end tick (from `entries`); crop to it and skip pieces without one
-    keys: str = "local"  # interval spelling: "local" (bar-by-bar estimate, starting from the title key), "title" (one key), "detect" (report detects one)
+    keys: str = "local"  # interval spelling: "local" (bar-by-bar estimate, starting from the title key), "title" (one key), "detect" (report detects one), "plan" (the piece's own keyPlan)
 
 
 def crop(voices: list[list[dict]], end: int) -> list[list[dict]]:
@@ -67,7 +67,9 @@ def build_request(piece: dict, opts: RateOptions) -> tuple[dict, list[str]]:
     voices = [v for v in voices if v]
     req = {"voices": voices, "ticksPerBeat": beat, "beatsPerBar": beats, "strongEvery": beat, "suspensions": opts.suspensions, "classify": opts.classify}
     home = key_from_title(piece.get("title", ""), piece.get("collection", ""))
-    if opts.keys == "title" and home:
+    if opts.keys == "plan" and piece.get("keyPlan"):
+        req["keys"] = piece["keyPlan"]  # a generated piece's own key plan
+    elif opts.keys == "title" and home:
         req["keys"] = [{"start": 0, "key": home}]
     elif opts.keys == "local" and voices:
         plan = local_key_plan(voices, bar, home=home)

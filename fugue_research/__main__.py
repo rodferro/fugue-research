@@ -52,6 +52,15 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--cli", default=DEFAULT_CLI)
     e.add_argument("--no-answer-check", action="store_true")
 
+    h = sub.add_parser("heldout", help="engine on Bach's subjects vs Bach's expositions")
+    h.add_argument("pieces", nargs="?", default="data/processed/mcma-fugues.jsonl")
+    h.add_argument("--entries", default="data/processed/mcma-entries.jsonl")
+    h.add_argument("--refs", default="data/raw/algomus/fugues/bach-wtc-i", help="Algomus .dez folder for subject lengths (optional)")
+    h.add_argument("--seeds", type=int, default=5)
+    h.add_argument("--out", default="results/heldout")
+    h.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB)
+    h.add_argument("--cli", default=DEFAULT_CLI)
+
     a = p.parse_args(argv)
     if a.cmd == "scan":
         print(scan(a.root, a.include or None, a.exclude or None, a.show))
@@ -61,6 +70,12 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "entries":
         from .entries import run as run_entries
         print(run_entries(read_pieces(a.pieces), a.out, None if a.no_answer_check else os.path.abspath(a.fugue_lab), a.cli))
+    elif a.cmd == "heldout":
+        from .heldout import run as run_heldout
+        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out)
+        print(txt)
+        print(markdown(sb, "Bach's expositions"))
+        print(markdown(se, "Engine on Bach's subjects"))
     elif a.cmd == "rates":
         expo = None
         if a.exposition:
