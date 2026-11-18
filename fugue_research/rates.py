@@ -28,6 +28,8 @@ class RateOptions:
     beat: str = "meter"  # "meter": the time signature's beat; "quarter": every quarter note
     bars: int | None = None  # crop each piece to its first N bars
     suspensions: bool = True
+    classify: bool = True  # False: one strongDissonance count, as before 2026-11-18
+    meters: tuple[str, ...] = ()  # only pieces in these time signatures, e.g. ("4/4",); empty = all
 
 
 def crop(voices: list[list[dict]], end: int) -> list[list[dict]]:
@@ -57,7 +59,7 @@ def build_request(piece: dict, opts: RateOptions) -> tuple[dict, list[str]]:
     if opts.bars:
         voices = crop(voices, opts.bars * bar)
     voices = [v for v in voices if v]
-    req = {"voices": voices, "ticksPerBeat": beat, "beatsPerBar": beats, "strongEvery": beat, "suspensions": opts.suspensions}
+    req = {"voices": voices, "ticksPerBeat": beat, "beatsPerBar": beats, "strongEvery": beat, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters)}
     return req, notes
 
 
@@ -160,13 +162,18 @@ def markdown(summary: dict, title: str) -> str:
 
 def compute_rates(pieces: list[dict], fugue_lab: str, out_prefix: str, opts: RateOptions = RateOptions(), cli: str = DEFAULT_CLI, title: str = "Reference rates") -> dict:
     """Run the report over `pieces` and write <out_prefix>.csv, .json and .md."""
+    def meter_ok(p: dict) -> bool:
+        m = p.get("meter")
+        return not opts.meters or (m is not None and f"{m['numerator']}/{m['denominator']}" in opts.meters)
+
+    pieces = [p for p in pieces if "error" in p or meter_ok(p)]
     usable = [p for p in pieces if "error" not in p]
     built = [build_request(p, opts) for p in usable]
     responses = run_cli([b[0] for b in built], fugue_lab, cli) if built else []
     rows = piece_rows(usable, responses, [b[1] for b in built])
     rows += [{"id": p["id"], "collection": p.get("collection", ""), "error": f"ingest: {p['error']}", "notes": ""} for p in pieces if "error" in p]
     summary = summarize(rows)
-    summary["options"] = {"beat": opts.beat, "bars": opts.bars, "suspensions": opts.suspensions}
+    summary["options"] = {"beat": opts.beat, "bars": opts.bars, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters)}
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     fields: list[str] = []
     for r in rows:

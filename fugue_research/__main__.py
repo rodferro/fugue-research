@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--beat", choices=["meter", "quarter"], default="meter", help="strong points: the meter's beat or every quarter")
     r.add_argument("--bars", type=int, default=None, help="only the first N bars of each piece (rough exposition proxy)")
     r.add_argument("--no-suspensions", action="store_true", help="count suspensions as strong-beat dissonances")
+    r.add_argument("--meter", action="append", default=[], help="only pieces in this time signature, e.g. 4/4 (repeatable)")
+    r.add_argument("--no-classify", action="store_true", help="one strongDissonance count instead of the six kinds (reproduces rates before 2026-11-18)")
     r.add_argument("--title", default="Reference rates")
 
     a = p.parse_args(argv)
@@ -48,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         res = ingest(a.root, a.out, a.include or None, a.exclude or None, a.tpq)
         print(f"{a.out}: {res['ok']} pieces written, {res['failed']} failed, of {res['selected']} selected")
     elif a.cmd == "rates":
-        opts = RateOptions(beat=a.beat, bars=a.bars, suspensions=not a.no_suspensions)
+        opts = RateOptions(beat=a.beat, bars=a.bars, suspensions=not a.no_suspensions, classify=not a.no_classify, meters=tuple(a.meter))
         try:
             summary = compute_rates(read_pieces(a.pieces), os.path.abspath(a.fugue_lab), a.out, opts, a.cli, a.title)
         except CliError as e:

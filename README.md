@@ -56,8 +56,14 @@ Useful variants:
 - `--bars 8`: only the first bars of each piece, a rough stand-in for the
   exposition until the entry-finder exists.
 - `--no-suspensions`: count suspensions as strong-beat dissonances.
+- `--meter 4/4`: only pieces in that time signature (repeatable). Use it to
+  compare with the engine, which writes 4/4.
+- `--no-classify`: one `strongDissonance` count instead of the six kinds
+  (suspension, passing, neighbour, appoggiatura, chordal seventh,
+  unexplained); reproduces rate tables from before 2026-11-18.
 
-First results and how to read them: `results/2026-11-17-first-reference-rates.md`.
+Results and how to read them: `results/2026-11-17-first-reference-rates.md`,
+`results/2026-11-18-classified-dissonances.md`.
 
 ## How scores are read
 
@@ -76,9 +82,9 @@ and no padding rest gets shifted bar lines.
 ## Caveats
 
 - Rates cover **whole fugues** (or the first N bars), not expositions.
-- "Strong-beat dissonance" counts every dissonant interval on a beat that
-  isn't a prepared suspension, including chordal sevenths and accented
-  passing tones, so it is not an error rate (see the results note).
+- Strong-beat dissonances are classified by Fugue Lab's report (needs its
+  `classify-dissonances` change or later); only `unexplainedDissonance` is an
+  error-like count, and even that should be read against Bach's own rate.
 - Only the first time signature is used. Changes are counted in `warnings`.
 - Voices are ordered top to bottom by mean pitch, matching the engine.
 - The report does not yet recognize retardations, ornamented resolutions or

@@ -1,0 +1,682 @@
+{
+  "all": {
+    "pieces": 29,
+    "bars": 348,
+    "kinds": {
+      "parallel5": {
+        "count": 2,
+        "perBar": 0.0057,
+        "perPairBar": 0.0012,
+        "meanPerBar": 0.0057,
+        "medianPerBar": 0
+      },
+      "parallel8": {
+        "count": 0,
+        "perBar": 0.0,
+        "perPairBar": 0.0,
+        "meanPerBar": 0.0,
+        "medianPerBar": 0
+      },
+      "strongDissonance": {
+        "count": 0,
+        "perBar": 0.0,
+        "perPairBar": 0.0,
+        "meanPerBar": 0.0,
+        "medianPerBar": 0
+      },
+      "suspension": {
+        "count": 190,
+        "perBar": 0.546,
+        "perPairBar": 0.1123,
+        "meanPerBar": 0.5459,
+        "medianPerBar": 0.583
+      },
+      "ornamentedSuspension": {
+        "count": 53,
+        "perBar": 0.1523,
+        "perPairBar": 0.0313,
+        "meanPerBar": 0.1523,
+        "medianPerBar": 0.083
+      },
+      "retardation": {
+        "count": 23,
+        "perBar": 0.0661,
+        "perPairBar": 0.0136,
+        "meanPerBar": 0.0661,
+        "medianPerBar": 0
+      },
+      "passingTone": {
+        "count": 67,
+        "perBar": 0.1925,
+        "perPairBar": 0.0396,
+        "meanPerBar": 0.1925,
+        "medianPerBar": 0.167
+      },
+      "neighbourTone": {
+        "count": 24,
+        "perBar": 0.069,
+        "perPairBar": 0.0142,
+        "meanPerBar": 0.0689,
+        "medianPerBar": 0
+      },
+      "appoggiatura": {
+        "count": 20,
+        "perBar": 0.0575,
+        "perPairBar": 0.0118,
+        "meanPerBar": 0.0574,
+        "medianPerBar": 0
+      },
+      "escapeTone": {
+        "count": 9,
+        "perBar": 0.0259,
+        "perPairBar": 0.0053,
+        "meanPerBar": 0.0258,
+        "medianPerBar": 0
+      },
+      "anticipation": {
+        "count": 5,
+        "perBar": 0.0144,
+        "perPairBar": 0.003,
+        "meanPerBar": 0.0143,
+        "medianPerBar": 0
+      },
+      "pedalPoint": {
+        "count": 1,
+        "perBar": 0.0029,
+        "perPairBar": 0.0006,
+        "meanPerBar": 0.0029,
+        "medianPerBar": 0
+      },
+      "chordalSeventh": {
+        "count": 19,
+        "perBar": 0.0546,
+        "perPairBar": 0.0112,
+        "meanPerBar": 0.0546,
+        "medianPerBar": 0
+      },
+      "unexplainedDissonance": {
+        "count": 10,
+        "perBar": 0.0287,
+        "perPairBar": 0.0059,
+        "meanPerBar": 0.0287,
+        "medianPerBar": 0
+      },
+      "crossing": {
+        "count": 51,
+        "perBar": 0.1466,
+        "perPairBar": 0.0301,
+        "meanPerBar": 0.1465,
+        "medianPerBar": 0
+      }
+    }
+  },
+  "byVoices": {
+    "3": {
+      "pieces": 11,
+      "bars": 132,
+      "kinds": {
+        "parallel5": {
+          "count": 1,
+          "perBar": 0.0076,
+          "perPairBar": 0.0025,
+          "meanPerBar": 0.0075,
+          "medianPerBar": 0
+        },
+        "parallel8": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "strongDissonance": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "suspension": {
+          "count": 68,
+          "perBar": 0.5152,
+          "perPairBar": 0.1717,
+          "meanPerBar": 0.5152,
+          "medianPerBar": 0.333
+        },
+        "ornamentedSuspension": {
+          "count": 18,
+          "perBar": 0.1364,
+          "perPairBar": 0.0455,
+          "meanPerBar": 0.1365,
+          "medianPerBar": 0.167
+        },
+        "retardation": {
+          "count": 5,
+          "perBar": 0.0379,
+          "perPairBar": 0.0126,
+          "meanPerBar": 0.0378,
+          "medianPerBar": 0
+        },
+        "passingTone": {
+          "count": 26,
+          "perBar": 0.197,
+          "perPairBar": 0.0657,
+          "meanPerBar": 0.197,
+          "medianPerBar": 0
+        },
+        "neighbourTone": {
+          "count": 6,
+          "perBar": 0.0455,
+          "perPairBar": 0.0152,
+          "meanPerBar": 0.0454,
+          "medianPerBar": 0
+        },
+        "appoggiatura": {
+          "count": 10,
+          "perBar": 0.0758,
+          "perPairBar": 0.0253,
+          "meanPerBar": 0.0757,
+          "medianPerBar": 0.083
+        },
+        "escapeTone": {
+          "count": 7,
+          "perBar": 0.053,
+          "perPairBar": 0.0177,
+          "meanPerBar": 0.053,
+          "medianPerBar": 0
+        },
+        "anticipation": {
+          "count": 1,
+          "perBar": 0.0076,
+          "perPairBar": 0.0025,
+          "meanPerBar": 0.0075,
+          "medianPerBar": 0
+        },
+        "pedalPoint": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "chordalSeventh": {
+          "count": 9,
+          "perBar": 0.0682,
+          "perPairBar": 0.0227,
+          "meanPerBar": 0.0682,
+          "medianPerBar": 0
+        },
+        "unexplainedDissonance": {
+          "count": 6,
+          "perBar": 0.0455,
+          "perPairBar": 0.0152,
+          "meanPerBar": 0.0455,
+          "medianPerBar": 0
+        },
+        "crossing": {
+          "count": 7,
+          "perBar": 0.053,
+          "perPairBar": 0.0177,
+          "meanPerBar": 0.053,
+          "medianPerBar": 0
+        }
+      }
+    },
+    "4": {
+      "pieces": 18,
+      "bars": 216,
+      "kinds": {
+        "parallel5": {
+          "count": 1,
+          "perBar": 0.0046,
+          "perPairBar": 0.0008,
+          "meanPerBar": 0.0046,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "suspension": {
+          "count": 122,
+          "perBar": 0.5648,
+          "perPairBar": 0.0941,
+          "meanPerBar": 0.5647,
+          "medianPerBar": 0.583
+        },
+        "ornamentedSuspension": {
+          "count": 35,
+          "perBar": 0.162,
+          "perPairBar": 0.027,
+          "meanPerBar": 0.1621,
+          "medianPerBar": 0.0415
+        },
+        "retardation": {
+          "count": 18,
+          "perBar": 0.0833,
+          "perPairBar": 0.0139,
+          "meanPerBar": 0.0833,
+          "medianPerBar": 0.0
+        },
+        "passingTone": {
+          "count": 41,
+          "perBar": 0.1898,
+          "perPairBar": 0.0316,
+          "meanPerBar": 0.1898,
+          "medianPerBar": 0.167
+        },
+        "neighbourTone": {
+          "count": 18,
+          "perBar": 0.0833,
+          "perPairBar": 0.0139,
+          "meanPerBar": 0.0833,
+          "medianPerBar": 0.0415
+        },
+        "appoggiatura": {
+          "count": 10,
+          "perBar": 0.0463,
+          "perPairBar": 0.0077,
+          "meanPerBar": 0.0462,
+          "medianPerBar": 0.0
+        },
+        "escapeTone": {
+          "count": 2,
+          "perBar": 0.0093,
+          "perPairBar": 0.0015,
+          "meanPerBar": 0.0092,
+          "medianPerBar": 0.0
+        },
+        "anticipation": {
+          "count": 4,
+          "perBar": 0.0185,
+          "perPairBar": 0.0031,
+          "meanPerBar": 0.0184,
+          "medianPerBar": 0.0
+        },
+        "pedalPoint": {
+          "count": 1,
+          "perBar": 0.0046,
+          "perPairBar": 0.0008,
+          "meanPerBar": 0.0046,
+          "medianPerBar": 0.0
+        },
+        "chordalSeventh": {
+          "count": 10,
+          "perBar": 0.0463,
+          "perPairBar": 0.0077,
+          "meanPerBar": 0.0463,
+          "medianPerBar": 0.0
+        },
+        "unexplainedDissonance": {
+          "count": 4,
+          "perBar": 0.0185,
+          "perPairBar": 0.0031,
+          "meanPerBar": 0.0185,
+          "medianPerBar": 0.0
+        },
+        "crossing": {
+          "count": 44,
+          "perBar": 0.2037,
+          "perPairBar": 0.034,
+          "meanPerBar": 0.2037,
+          "medianPerBar": 0.083
+        }
+      }
+    }
+  },
+  "byCollection": {
+    "bach_js/kunst_der_fuge": {
+      "pieces": 6,
+      "bars": 72,
+      "kinds": {
+        "parallel5": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "suspension": {
+          "count": 15,
+          "perBar": 0.2083,
+          "perPairBar": 0.0347,
+          "meanPerBar": 0.2082,
+          "medianPerBar": 0.2085
+        },
+        "ornamentedSuspension": {
+          "count": 16,
+          "perBar": 0.2222,
+          "perPairBar": 0.037,
+          "meanPerBar": 0.2222,
+          "medianPerBar": 0.125
+        },
+        "retardation": {
+          "count": 6,
+          "perBar": 0.0833,
+          "perPairBar": 0.0139,
+          "meanPerBar": 0.0833,
+          "medianPerBar": 0.0
+        },
+        "passingTone": {
+          "count": 13,
+          "perBar": 0.1806,
+          "perPairBar": 0.0301,
+          "meanPerBar": 0.1807,
+          "medianPerBar": 0.167
+        },
+        "neighbourTone": {
+          "count": 4,
+          "perBar": 0.0556,
+          "perPairBar": 0.0093,
+          "meanPerBar": 0.0555,
+          "medianPerBar": 0.0415
+        },
+        "appoggiatura": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "escapeTone": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "anticipation": {
+          "count": 2,
+          "perBar": 0.0278,
+          "perPairBar": 0.0046,
+          "meanPerBar": 0.0277,
+          "medianPerBar": 0.0
+        },
+        "pedalPoint": {
+          "count": 1,
+          "perBar": 0.0139,
+          "perPairBar": 0.0023,
+          "meanPerBar": 0.0138,
+          "medianPerBar": 0.0
+        },
+        "chordalSeventh": {
+          "count": 4,
+          "perBar": 0.0556,
+          "perPairBar": 0.0093,
+          "meanPerBar": 0.0557,
+          "medianPerBar": 0.0
+        },
+        "unexplainedDissonance": {
+          "count": 1,
+          "perBar": 0.0139,
+          "perPairBar": 0.0023,
+          "meanPerBar": 0.0138,
+          "medianPerBar": 0.0
+        },
+        "crossing": {
+          "count": 11,
+          "perBar": 0.1528,
+          "perPairBar": 0.0255,
+          "meanPerBar": 0.1528,
+          "medianPerBar": 0.0835
+        }
+      }
+    },
+    "bach_js/the_well-tempered_clavier_book_I": {
+      "pieces": 15,
+      "bars": 180,
+      "kinds": {
+        "parallel5": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "parallel8": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "strongDissonance": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "suspension": {
+          "count": 113,
+          "perBar": 0.6278,
+          "perPairBar": 0.1308,
+          "meanPerBar": 0.6277,
+          "medianPerBar": 0.667
+        },
+        "ornamentedSuspension": {
+          "count": 14,
+          "perBar": 0.0778,
+          "perPairBar": 0.0162,
+          "meanPerBar": 0.0778,
+          "medianPerBar": 0
+        },
+        "retardation": {
+          "count": 15,
+          "perBar": 0.0833,
+          "perPairBar": 0.0174,
+          "meanPerBar": 0.0833,
+          "medianPerBar": 0
+        },
+        "passingTone": {
+          "count": 37,
+          "perBar": 0.2056,
+          "perPairBar": 0.0428,
+          "meanPerBar": 0.2055,
+          "medianPerBar": 0.167
+        },
+        "neighbourTone": {
+          "count": 17,
+          "perBar": 0.0944,
+          "perPairBar": 0.0197,
+          "meanPerBar": 0.0944,
+          "medianPerBar": 0
+        },
+        "appoggiatura": {
+          "count": 17,
+          "perBar": 0.0944,
+          "perPairBar": 0.0197,
+          "meanPerBar": 0.0944,
+          "medianPerBar": 0
+        },
+        "escapeTone": {
+          "count": 8,
+          "perBar": 0.0444,
+          "perPairBar": 0.0093,
+          "meanPerBar": 0.0444,
+          "medianPerBar": 0
+        },
+        "anticipation": {
+          "count": 2,
+          "perBar": 0.0111,
+          "perPairBar": 0.0023,
+          "meanPerBar": 0.0111,
+          "medianPerBar": 0
+        },
+        "pedalPoint": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0
+        },
+        "chordalSeventh": {
+          "count": 8,
+          "perBar": 0.0444,
+          "perPairBar": 0.0093,
+          "meanPerBar": 0.0445,
+          "medianPerBar": 0
+        },
+        "unexplainedDissonance": {
+          "count": 8,
+          "perBar": 0.0444,
+          "perPairBar": 0.0093,
+          "meanPerBar": 0.0445,
+          "medianPerBar": 0
+        },
+        "crossing": {
+          "count": 38,
+          "perBar": 0.2111,
+          "perPairBar": 0.044,
+          "meanPerBar": 0.2111,
+          "medianPerBar": 0.083
+        }
+      }
+    },
+    "bach_js/the_well-tempered_clavier_book_II": {
+      "pieces": 8,
+      "bars": 96,
+      "kinds": {
+        "parallel5": {
+          "count": 2,
+          "perBar": 0.0208,
+          "perPairBar": 0.0051,
+          "meanPerBar": 0.0208,
+          "medianPerBar": 0.0
+        },
+        "parallel8": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "strongDissonance": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "suspension": {
+          "count": 62,
+          "perBar": 0.6458,
+          "perPairBar": 0.1566,
+          "meanPerBar": 0.6457,
+          "medianPerBar": 0.542
+        },
+        "ornamentedSuspension": {
+          "count": 23,
+          "perBar": 0.2396,
+          "perPairBar": 0.0581,
+          "meanPerBar": 0.2397,
+          "medianPerBar": 0.2085
+        },
+        "retardation": {
+          "count": 2,
+          "perBar": 0.0208,
+          "perPairBar": 0.0051,
+          "meanPerBar": 0.0208,
+          "medianPerBar": 0.0
+        },
+        "passingTone": {
+          "count": 17,
+          "perBar": 0.1771,
+          "perPairBar": 0.0429,
+          "meanPerBar": 0.177,
+          "medianPerBar": 0.0415
+        },
+        "neighbourTone": {
+          "count": 3,
+          "perBar": 0.0312,
+          "perPairBar": 0.0076,
+          "meanPerBar": 0.0312,
+          "medianPerBar": 0.0
+        },
+        "appoggiatura": {
+          "count": 3,
+          "perBar": 0.0312,
+          "perPairBar": 0.0076,
+          "meanPerBar": 0.0311,
+          "medianPerBar": 0.0
+        },
+        "escapeTone": {
+          "count": 1,
+          "perBar": 0.0104,
+          "perPairBar": 0.0025,
+          "meanPerBar": 0.0104,
+          "medianPerBar": 0.0
+        },
+        "anticipation": {
+          "count": 1,
+          "perBar": 0.0104,
+          "perPairBar": 0.0025,
+          "meanPerBar": 0.0104,
+          "medianPerBar": 0.0
+        },
+        "pedalPoint": {
+          "count": 0,
+          "perBar": 0.0,
+          "perPairBar": 0.0,
+          "meanPerBar": 0.0,
+          "medianPerBar": 0.0
+        },
+        "chordalSeventh": {
+          "count": 7,
+          "perBar": 0.0729,
+          "perPairBar": 0.0177,
+          "meanPerBar": 0.0729,
+          "medianPerBar": 0.0
+        },
+        "unexplainedDissonance": {
+          "count": 1,
+          "perBar": 0.0104,
+          "perPairBar": 0.0025,
+          "meanPerBar": 0.0104,
+          "medianPerBar": 0.0
+        },
+        "crossing": {
+          "count": 2,
+          "perBar": 0.0208,
+          "perPairBar": 0.0051,
+          "meanPerBar": 0.0208,
+          "medianPerBar": 0.0
+        }
+      }
+    }
+  },
+  "failed": [],
+  "options": {
+    "beat": "meter",
+    "bars": 12,
+    "suspensions": true,
+    "classify": true,
+    "meters": [
+      "4/4"
+    ]
+  }
+}

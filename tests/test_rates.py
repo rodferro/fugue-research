@@ -26,6 +26,8 @@ class BuildTest(unittest.TestCase):
         p = piece("a", [line((72, 0, 96)), line((60, 0, 96))], 12, 8, 36, 4)
         req, notes = build_request(p, RateOptions())
         self.assertEqual((req["ticksPerBeat"], req["beatsPerBar"], req["strongEvery"], req["suspensions"]), (36, 4, 36, True))
+        self.assertTrue(req["classify"])
+        self.assertFalse(build_request(p, RateOptions(classify=False))[0]["classify"])
         req, notes = build_request(p, RateOptions(beat="quarter"))
         self.assertEqual((req["ticksPerBeat"], req["beatsPerBar"]), (24, 6))
         p38 = piece("b", [line((72, 0, 36)), line((60, 0, 36))], 3, 8, 12, 3)
@@ -63,6 +65,13 @@ class HarnessTest(unittest.TestCase):
             self.assertIn("perPairBar_crossing", header)
             with open(prefix + ".md") as f:
                 self.assertIn("| all | 2 | 3.0 | 1.667 |", f.read())
+
+    def test_meter_filter(self):
+        pieces = [piece("a", [line((72, 0, 96)), line((60, 0, 96))]), piece("b", [line((72, 0, 96)), line((60, 0, 96))], 2, 2, 48, 2)]
+        with tempfile.TemporaryDirectory() as d:
+            s = compute_rates(pieces, HERE, os.path.join(d, "m"), RateOptions(meters=("4/4",)), cli=FAKE)
+        self.assertEqual(s["all"]["pieces"], 1)
+        self.assertEqual(s["options"]["meters"], ["4/4"])
 
     def test_bad_cli_raises(self):
         from fugue_research.rates import CliError
