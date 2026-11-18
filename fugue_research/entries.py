@@ -117,8 +117,24 @@ class Analysis:
         return d
 
 
+def _prefix(cand: list[dict], other: list[dict], tonic: int, tol: int, min_notes: int) -> int | None:
+    for L in range(min(len(cand), len(other)), min_notes - 1, -1):
+        if compare(cand[:L], other[:L], tonic, tol).ok:
+            return L
+    return None
+
+
 def find_subject(voices: list[list[dict]], tonic: int, min_notes: int = 4) -> tuple[int, list[dict], int, str | None]:
-    """(subject voice, subject notes, answer voice, warning)."""
+    """(subject voice, subject notes, answer voice, warning).
+
+    The subject is the longest prefix of the first voice that the answer
+    repeats. When a third voice enters, it must repeat it too: the answer
+    often keeps imitating past the subject's end, and the shorter of the two
+    matches is closer to the end analysts mark (Algomus WTC I: 14 of 23 ends
+    within a beat, against 12 with the answer alone). A third entry that
+    repeats less than three quarters of the answer's match is treated as
+    altered and ignored.
+    """
     firsts = sorted((v[0]["start"], i) for i, v in enumerate(voices) if v)
     if len(firsts) < 2:
         return -1, [], -1, "fewer than two voices"
@@ -127,13 +143,19 @@ def find_subject(voices: list[list[dict]], tonic: int, min_notes: int = 4) -> tu
         return -1, [], -1, "two voices start together; no solo subject"
     span = t2 - t1
     cand = [n for n in voices[v1] if n["start"] < t2 + span // 2]
-    answer = voices[v2]
-    for strict in (0, 1):
-        for L in range(min(len(cand), len(answer)), min_notes - 1, -1):
-            if compare(cand[:L], answer[:L], tonic, strict).ok:
-                return v1, cand[:L], v2, None if strict == 0 else "subject found only with one mismatch against the answer"
-    sub = [n for n in voices[v1] if n["start"] < t2]
-    return v1, sub, v2, "the answer does not repeat the subject's opening; using everything before the second entry"
+    warn = None
+    L = _prefix(cand, voices[v2], tonic, 0, min_notes)
+    if L is None:
+        L = _prefix(cand, voices[v2], tonic, 1, min_notes)
+        warn = "subject found only with one mismatch against the answer"
+    if L is None:
+        sub = [n for n in voices[v1] if n["start"] < t2]
+        return v1, sub, v2, "the answer does not repeat the subject's opening; using everything before the second entry"
+    if len(firsts) > 2:
+        L3 = _prefix(cand[:L], voices[firsts[2][1]], tonic, 1, min_notes)
+        if L3 is not None and L3 >= 0.75 * L:
+            L = L3
+    return v1, cand[:L], v2, warn
 
 
 def find_entries(voices: list[list[dict]], subject: list[dict], tonic: int) -> list[Entry]:

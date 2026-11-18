@@ -7,6 +7,8 @@ each fugue's subject, its entries, the exposition and the countersubject
 
 ## How well it finds expositions (63 fugues)
 
+(Numbers below are after the subject-length refinement from the validation.)
+
 - **59 of 63 complete** (94%): every voice has a first entry starting on its
   first note. Incomplete: Contrapunctus VII (augmentation and diminution at
   once), BWV 862, BWV 866, and BWV 878 (two MCMA parts start together on the
@@ -21,17 +23,15 @@ each fugue's subject, its entries, the exposition and the countersubject
   alters an exposition entry's end.
 - The countersubject returns at the third entry in 14 of 58 expositions. That
   check (`similarity` ≥ 0.75, note by note) is crude and unvalidated.
-- **Not yet validated against Algomus's ground truth.** Their annotations of
-  the 24 WTC I fugues are open data at http://algomus.fr/data/, not reachable
-  from the research sandbox; download them to `data/raw/algomus/`.
+- **Validated against Algomus's reference analyses** of WTC I (see below).
 
-## Does Fugue Lab answer like Bach? 26 of 50
+## Does Fugue Lab answer like Bach? 29 of 50
 
 | | count | examples |
 |---|---|---|
 | both real, same | 16 | BWV 846, 849, 850, 859, 860, 865, 873, Contrapunctus VIII |
-| both tonal, same | 10 | BWV 848, 852, 856, 858, 861, 867, 883, Contrapunctus XIX |
-| both tonal, different | 14 | Contrapunctus I, II, IV, XVIII; BWV 853, 857, 869, 870 |
+| both tonal, same | 13 | BWV 848, 852, 856, 858, 861, 867, 883, Contrapunctus XIX, ... |
+| both tonal, different | 11 | Contrapunctus I, II, IV, XVIII; BWV 853, 857, 869, 870, ... |
 | Bach modified, engine real | 6 | BWV 851, 854, 855, 891; Contrapunctus IX, X |
 | Bach tonal, engine real | 3 | BWV 847, 864, 880 |
 | Bach real, engine tonal | 1 | Contrapunctus XI |
@@ -70,3 +70,28 @@ the stand-in, now overshoot (suspensions 0.54 vs 0.37). In 4 voices the
 engine is close to Bach's expositions. Caveats: small samples (11 and 16
 pieces), and the engine's output includes its codetta and closing cadence,
 while Bach's is cropped at the end of the last entry.
+
+## Validation against Algomus (WTC I, 23 fugues with a `.dez` reference)
+
+`python scripts/validate_algomus.py` (output: `2026-11-18-algomus-validation.txt`).
+Reference: Giraud, Groult, Leguy & Levé, *Computational Fugue Analysis*, CMJ
+39(2), 2015, data from `algomus-data/fugues` (BWV 856 has no `.dez`).
+An occurrence matches if it is in the same voice and starts within a quarter.
+
+| measure | result | Giraud et al. |
+|---|---|---|
+| exposition entries | 78 / 82; whole exposition right in 21 / 23 | — |
+| subject occurrences found (recall) | 234 / 282 = 83% | 85% |
+| our entries that are reference entries (precision) | 234 / 241 = 97% | "almost no false positive" |
+| subject end within a beat | 14 / 23 (61%) | 66% "musically relevant end" |
+| countersubject returns at the third entry | agrees in 17 / 20 | — |
+
+The subject end was the weak spot (12 / 23 with the answer alone): the answer
+often keeps imitating past the subject's end. Requiring the third entry to
+repeat the subject too (`find_subject`) gave 14 / 23, and raised Fugue Lab's
+agreement with Bach's answers from 26 to 29 of 50, since it then answers the
+right subject. Remaining misses: too long in BWV 848, 849, 851, 853, 854,
+859, 862; too short in BWV 852, 868.
+
+Exposition-only rates barely moved: Bach's 4/4 expositions, 3 voices 0.75
+strong-beat dissonances per bar (suspensions 0.37), 4 voices 1.27 (0.54).

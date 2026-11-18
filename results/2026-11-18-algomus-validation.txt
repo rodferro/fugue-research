@@ -1,0 +1,32 @@
+| fugue | subject length ref / ours (quarters) | exposition entries | occurrences found | our entries correct | CS returns ref / ours |
+|---|---|---|---|---|---|
+| BWV846-2 | 5.5 / 5.75 | 4/4 | 22/22 | 22/22 | False / False |
+| BWV847-2 | 7.5 / 7.75 | 3/3 | 8/8 | 8/8 | True / True |
+| BWV848-2 | 6.5 / 8.25 | 3/3 | 8/12 | 8/8 | True / True |
+| BWV849-2 | 10 / 13 | 5/5 | 20/23 | 20/20 | False / False |
+| BWV850-2 | 3 / 3.75 | 4/4 | 11/11 | 11/11 | False / False |
+| BWV851-2 | 5.5 / 8.5 | 3/3 | 3/12 | 3/3 | False / False |
+| BWV852-2 | 6 / 3 | 3/3 | 9/9 | 9/10 | True / False |
+| BWV853-2 | 10 / 11.5 | 3/3 | 10/16 | 10/10 | False / False |
+| BWV854-2 | 2.5 / 6 | 3/3 | 9/12 | 9/10 | False / True |
+| BWV855-2 | 6.5 / 7 | 2/2 | 8/8 | 8/8 | None / None |
+| BWV857-2 | 11 / 11.5 | 4/4 | 10/10 | 10/10 | True / False |
+| BWV858-2 | 7.5 / 8 | 3/3 | 7/8 | 7/7 | True / True |
+| BWV859-2 | 17 / 20 | 4/4 | 6/7 | 6/6 | False / False |
+| BWV860-2 | 12 / 12.5 | 3/3 | 4/4 | 4/4 | False / False |
+| BWV861-2 | 5.5 / 6.5 | 4/4 | 13/16 | 13/13 | False / False |
+| BWV862-2 | 3 / 4.25 | 1/4 | 11/15 | 11/13 | False / None |
+| BWV863-2 | 7 / 7.5 | 4/4 | 12/12 | 12/12 | True / True |
+| BWV864-2 | 7 / 7 | 3/3 | 8/14 | 8/9 | False / False |
+| BWV865-2 | 11.5 / 12.5 | 4/4 | 14/14 | 14/14 | False / False |
+| BWV866-2 | 11.5 / 12.25 | 2/3 | 5/8 | 5/5 | False / None |
+| BWV867-2 | 12 / 12 | 5/5 | 15/18 | 15/16 | False / False |
+| BWV868-2 | 7.5 / 3 | 4/4 | 9/10 | 9/10 | True / True |
+| BWV869-2 | 11.5 / 12.25 | 4/4 | 12/13 | 12/12 | False / False |
+
+23 fugues with a reference analysis
+subject end within half a beat: 9/23; within a beat: 14/23
+exposition entries matched: 78/82; whole exposition right: 21/23
+subject occurrences found (recall): 234/282 = 83%
+our entries that are reference entries (precision): 234/241 = 97%
+countersubject-returns agreement: 17/20 (reference says it returns in 7)

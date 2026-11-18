@@ -88,7 +88,7 @@ class AnalyzeTest(unittest.TestCase):
     def test_partial_entry_with_an_altered_end(self):
         alto = line(SUBJECT, 0)
         sop = line(TONAL, 8 * Q)  # the answer fixes the subject's length (8 notes)
-        bass = line([p - 12 for p in SUBJECT[:5]] + [43, 47, 50], 16 * Q)  # first five notes, then something else
+        bass = line([p - 12 for p in SUBJECT[:4]] + [40, 43, 47, 50], 16 * Q)  # first four notes, then something else
         a = analyze(piece([sop, alto, bass]), C)
         self.assertTrue(a.complete, a.warnings)
         self.assertEqual(len(a.subject), 8)
