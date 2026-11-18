@@ -59,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--seeds", type=int, default=5)
     h.add_argument("--out", default="results/heldout")
     h.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB)
+    h.add_argument("--split", choices=["all", "dev", "test"], default="all", help="test = WTC I, dev = the rest")
+    h.add_argument("--rewards", default=None, help='JSON overrides per voice count, e.g. {"3": {"suspension": 2}}')
     h.add_argument("--cli", default=DEFAULT_CLI)
 
     a = p.parse_args(argv)
@@ -72,7 +74,9 @@ def main(argv: list[str] | None = None) -> int:
         print(run_entries(read_pieces(a.pieces), a.out, None if a.no_answer_check else os.path.abspath(a.fugue_lab), a.cli))
     elif a.cmd == "heldout":
         from .heldout import run as run_heldout
-        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out)
+        import json as _json
+        rw = {int(k): v for k, v in _json.loads(a.rewards).items()} if a.rewards else None
+        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw)
         print(txt)
         print(markdown(sb, "Bach's expositions"))
         print(markdown(se, "Engine on Bach's subjects"))

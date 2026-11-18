@@ -40,7 +40,7 @@ def reference_lengths(folder: str | None) -> dict[str, float]:
     return out
 
 
-def subject_request(piece: dict, analysis: dict, ref_len: float | None, seed: int) -> tuple[dict | None, str]:
+def subject_request(piece: dict, analysis: dict, ref_len: float | None, seed: int, rewards: dict | None = None) -> tuple[dict | None, str]:
     """The engine request for one piece, or (None, reason it was skipped)."""
     m = piece["meter"]
     q = piece["ticksPerQuarter"]
@@ -72,6 +72,8 @@ def subject_request(piece: dict, analysis: dict, ref_len: float | None, seed: in
     settings = {"voices": nv, "seed": seed, "beatsPerBar": int(bar_q), "entryOrder": order, "cadence": False, "codettaBars": 0}
     if key:
         settings["key"] = key
+    if rewards and rewards.get(nv):
+        settings["rewards"] = rewards[nv]
     return {"subject": subject, "settings": settings}, ""
 
 
@@ -99,7 +101,13 @@ def engine_piece(src: dict, res: dict, seed: int) -> dict:
     }
 
 
-def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, cli: str, seeds: int, out_prefix: str) -> str:
+def split_of(piece: dict) -> str:
+    """Development/test split: Book I of the Well-Tempered Clavier (validated against Algomus) is the test set."""
+    return "test" if piece.get("collection", "").endswith("book_I") else "dev"
+
+
+def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, cli: str, seeds: int, out_prefix: str,
+        split: str = "all", rewards: dict | None = None) -> tuple[str, dict, dict]:
     from .ingest import read_pieces
 
     pieces = {p["id"]: p for p in read_pieces(pieces_path) if "error" not in p}
@@ -108,10 +116,10 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
     reqs, srcs, skipped = [], [], {}
     for pid, a in analyses.items():
         p = pieces.get(pid)
-        if not p or not a.get("complete"):
+        if not p or not a.get("complete") or (split != "all" and split_of(p) != split):
             continue
         for seed in range(1, seeds + 1):
-            req, why = subject_request(p, a, ref_lens.get(pid), seed)
+            req, why = subject_request(p, a, ref_lens.get(pid), seed, rewards)
             if req is None:
                 skipped[pid] = why
                 break
@@ -133,7 +141,7 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
     bach = [pieces[i] for i in used]
     sb = compute_rates(bach, fugue_lab, out_prefix + "-bach", RateOptions(exposition=expo), cli, "Bach's expositions (held-out set)")
     se = compute_rates(eng, fugue_lab, out_prefix + "-engine", RateOptions(keys="plan"), cli, f"Engine on Bach's subjects ({seeds} seeds)")
-    lines = [f"{len(used)} subjects ({sum(1 for i in used if i in ref_lens)} with Algomus subject lengths), {len(eng)} generated expositions"]
+    lines = [f"split {split}: {len(used)} subjects ({sum(1 for i in used if i in ref_lens)} with Algomus subject lengths), {len(eng)} generated expositions"]
     if skipped:
         reasons: dict[str, int] = {}
         for w in skipped.values():
