@@ -56,6 +56,9 @@ Useful variants:
 - `--bars 8`: only the first bars of each piece, a rough stand-in for the
   exposition until the entry-finder exists.
 - `--no-suspensions`: count suspensions as strong-beat dissonances.
+- `--keys local|title|detect`: key plan the report spells intervals in (default
+  `local`, a bar-by-bar estimate starting from the title's key; see
+  `fugue_research/keys.py` and `results/2026-11-18-spelled-intervals.md`).
 - `--meter 4/4`: only pieces in that time signature (repeatable). Use it to
   compare with the engine, which writes 4/4.
 - `--no-classify`: one `strongDissonance` count instead of the six kinds

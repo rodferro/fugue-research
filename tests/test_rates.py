@@ -28,12 +28,20 @@ class BuildTest(unittest.TestCase):
         self.assertEqual((req["ticksPerBeat"], req["beatsPerBar"], req["strongEvery"], req["suspensions"]), (36, 4, 36, True))
         self.assertTrue(req["classify"])
         self.assertFalse(build_request(p, RateOptions(classify=False))[0]["classify"])
+        self.assertNotIn("meters", req)
         req, notes = build_request(p, RateOptions(beat="quarter"))
         self.assertEqual((req["ticksPerBeat"], req["beatsPerBar"]), (24, 6))
         p38 = piece("b", [line((72, 0, 36)), line((60, 0, 36))], 3, 8, 12, 3)
         req, notes = build_request(p38, RateOptions(beat="quarter"))
         self.assertEqual(req["ticksPerBeat"], 12)
         self.assertTrue(notes)
+
+    def test_key_plans(self):
+        p = piece("a", [line((72, 0, 96)), line((60, 0, 96))])
+        p["title"] = "Fugue N.1 in C major, BWV 846"
+        self.assertEqual(build_request(p, RateOptions(keys="title"))[0]["keys"], [{"start": 0, "key": {"tonic": 0, "mode": "major"}}])
+        self.assertEqual(build_request(p, RateOptions(keys="local"))[0]["keys"][0]["key"], {"tonic": 0, "mode": "major"})
+        self.assertNotIn("keys", build_request(p, RateOptions(keys="detect"))[0])
 
     def test_crop_cuts_at_the_bar(self):
         v = crop([line((72, 0, 90), (74, 90, 20), (76, 120, 10))], 96)

@@ -16,6 +16,8 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 
+from .keys import key_from_title, local_key_plan
+
 DEFAULT_CLI = "npx tsx src/cli/fugue-cli.ts"
 
 
@@ -30,6 +32,7 @@ class RateOptions:
     suspensions: bool = True
     classify: bool = True  # False: one strongDissonance count, as before 2026-11-18
     meters: tuple[str, ...] = ()  # only pieces in these time signatures, e.g. ("4/4",); empty = all
+    keys: str = "local"  # interval spelling: "local" (bar-by-bar estimate, starting from the title key), "title" (one key), "detect" (report detects one)
 
 
 def crop(voices: list[list[dict]], end: int) -> list[list[dict]]:
@@ -59,7 +62,16 @@ def build_request(piece: dict, opts: RateOptions) -> tuple[dict, list[str]]:
     if opts.bars:
         voices = crop(voices, opts.bars * bar)
     voices = [v for v in voices if v]
-    req = {"voices": voices, "ticksPerBeat": beat, "beatsPerBar": beats, "strongEvery": beat, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters)}
+    req = {"voices": voices, "ticksPerBeat": beat, "beatsPerBar": beats, "strongEvery": beat, "suspensions": opts.suspensions, "classify": opts.classify}
+    home = key_from_title(piece.get("title", ""), piece.get("collection", ""))
+    if opts.keys == "title" and home:
+        req["keys"] = [{"start": 0, "key": home}]
+    elif opts.keys == "local" and voices:
+        plan = local_key_plan(voices, bar, home=home)
+        if plan:
+            req["keys"] = plan
+    if opts.keys != "detect" and "keys" not in req:
+        notes.append("no key in the title; the report detected one")
     return req, notes
 
 
@@ -173,7 +185,7 @@ def compute_rates(pieces: list[dict], fugue_lab: str, out_prefix: str, opts: Rat
     rows = piece_rows(usable, responses, [b[1] for b in built])
     rows += [{"id": p["id"], "collection": p.get("collection", ""), "error": f"ingest: {p['error']}", "notes": ""} for p in pieces if "error" in p]
     summary = summarize(rows)
-    summary["options"] = {"beat": opts.beat, "bars": opts.bars, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters)}
+    summary["options"] = {"beat": opts.beat, "bars": opts.bars, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters), "keys": opts.keys}
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     fields: list[str] = []
     for r in rows:
