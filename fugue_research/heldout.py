@@ -3,12 +3,12 @@
 For every fugue with a complete exposition, take Bach's subject (length from
 Algomus's reference analysis where there is one, otherwise from the
 entry-finder), generate an exposition with the same number of voices and the
-same entry order, and rate both with Fugue Lab's report. None of these
-subjects were used to tune the engine.
+same entry order, and rate both with Fugue Lab's report. Tune only on the
+development split (WTC II + Art of Fugue); WTC I is the test set.
 
-Skipped: 5-voice fugues (the engine writes 2-4), meters whose bar is not a
-whole number of quarters (3/8, 6/8, 9/8, 6/16, 12/16), and subjects with
-notes finer than a 16th (the engine's grid).
+Time is rescaled so Bach's beat is the engine's (see `engine_meter`), and
+the subject is passed on the coarsest grid that holds it. Skipped: 5-voice
+fugues (the engine writes 2-4) and meters the engine can't express.
 """
 from __future__ import annotations
 
@@ -21,7 +21,6 @@ from .keys import key_from_title
 from .rates import DEFAULT_CLI, RateOptions, compute_rates, run_cli
 from .voices import meter_for
 
-ENGINE_TPQ = 4  # Fugue Lab's grid: 16ths
 
 
 def reference_lengths(folder: str | None) -> dict[str, float]:
@@ -40,6 +39,32 @@ def reference_lengths(folder: str | None) -> dict[str, float]:
     return out
 
 
+GRIDS = (4, 8, 12, 24, 48)  # ticks per quarter the engine accepts, coarsest first
+
+
+def engine_meter(num: int, den: int) -> tuple[int, int, float] | None:
+    """The engine meter for a Bach meter, and the factor that rescales time so Bach's beat is the engine's.
+
+    The engine beats in quarters (x/4) or dotted quarters (x/8). Half-note meters
+    are halved (2/2 -> 2/4: the half-note beat becomes a quarter), 16th meters
+    doubled (6/16 -> 6/8), and 6/4 becomes 6/8. Bars and strong beats then match
+    how Bach's side is rated (on the meter's beat).
+    """
+    if den == 2:
+        num, den, f = num, 4, 0.5
+    elif den == 16:
+        num, den, f = num, 8, 2.0
+    elif den == 4 and num > 3 and num % 3 == 0:
+        num, den, f = num, 8, 0.5
+    else:
+        f = 1.0
+    if den == 4 and 1 <= num <= 12:
+        return num, den, f
+    if den == 8 and num % 3 == 0 and num <= 12:
+        return num, den, f
+    return None
+
+
 def subject_request(piece: dict, analysis: dict, ref_len: float | None, seed: int, rewards: dict | None = None) -> tuple[dict | None, str]:
     """The engine request for one piece, or (None, reason it was skipped)."""
     m = piece["meter"]
@@ -47,9 +72,10 @@ def subject_request(piece: dict, analysis: dict, ref_len: float | None, seed: in
     nv = len([v for v in piece["voices"] if v])
     if nv not in (2, 3, 4):
         return None, f"{nv} voices"
-    bar_q = m["numerator"] * 4 / m["denominator"]
-    if bar_q != int(bar_q) or (m["denominator"] >= 8 and m["numerator"] % 3 == 0):
+    em = engine_meter(m["numerator"], m["denominator"])
+    if em is None:
         return None, f"meter {m['numerator']}/{m['denominator']}"
+    enum, eden, f = em
     voice = piece["voices"][analysis["subject_voice"]]
     first = analysis["subject"][0]["start"]
     if ref_len is not None:
@@ -58,18 +84,19 @@ def subject_request(piece: dict, analysis: dict, ref_len: float | None, seed: in
         notes = analysis["subject"]
     if len(notes) < 3:
         return None, "subject too short"
-    scale = q // ENGINE_TPQ
-    bar = int(bar_q) * q
+    bar = m["beatTicks"] * m["beatsPerBar"]
     offset = first % bar  # keep the subject's place in the bar (an upbeat stays an upbeat)
-    subject = []
-    for n in notes:
-        s, d = n["start"] - first + offset, n["dur"]
-        if s % scale or d % scale:
-            return None, "notes finer than a 16th"
-        subject.append({"pitch": n["pitch"], "start": s // scale, "dur": d // scale})
+    raw = [(n["pitch"], n["start"] - first + offset, n["dur"]) for n in notes]
+    for tq in GRIDS:
+        k = f * tq / q  # Bach ticks -> engine ticks
+        if all(abs(s * k - round(s * k)) < 1e-9 and abs(d * k - round(d * k)) < 1e-9 for _, s, d in raw) and abs(bar * k - round(bar * k)) < 1e-9:
+            break
+    else:
+        return None, "subject finer than the engine's grids"
+    subject = [{"pitch": p, "start": round(s * k), "dur": round(d * k)} for p, s, d in raw]
     key = key_from_title(piece.get("title", ""), piece.get("collection", ""))
     order = [e["voice"] for e in analysis["exposition"]]
-    settings = {"voices": nv, "seed": seed, "beatsPerBar": int(bar_q), "entryOrder": order, "cadence": False, "codettaBars": 0}
+    settings = {"voices": nv, "seed": seed, "meter": f"{enum}/{eden}", "ticksPerQuarter": tq, "entryOrder": order, "cadence": False, "codettaBars": 0}
     if key:
         settings["key"] = key
     if rewards and rewards.get(nv):
@@ -84,15 +111,16 @@ def engine_piece(src: dict, res: dict, seed: int) -> dict:
     for line in res["notes"]:
         v = [{"pitch": n["pitch"], "start": n["start"], "dur": min(n["dur"], end - n["start"])} for n in line if n["start"] < end]
         voices.append(v)
-    m = src["meter"]
-    mt = meter_for(m["numerator"], m["denominator"], ENGINE_TPQ)
+    tq = res["ticksPerBeat"]
+    num, den = (int(x) for x in res["settingsMeter"].split("/"))
+    mt = meter_for(num, den, tq)
     return {
         "id": f"{src['id']}-engine-s{seed}",
         "source": src["id"],
         "collection": src.get("collection", ""),
         "title": src.get("title", ""),
-        "ticksPerQuarter": ENGINE_TPQ,
-        "meter": {"numerator": m["numerator"], "denominator": m["denominator"], "beatTicks": mt.beat_ticks, "beatsPerBar": mt.beats_per_bar, "changes": 0},
+        "ticksPerQuarter": tq,
+        "meter": {"numerator": num, "denominator": den, "beatTicks": mt.beat_ticks, "beatsPerBar": mt.beats_per_bar, "changes": 0},
         "length": end,
         "voices": voices,
         "keyPlan": res.get("keys"),
@@ -127,10 +155,11 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
             srcs.append((p, seed))
     res = run_cli(reqs, fugue_lab, cli, "generate")
     eng, failed = [], {}
-    for (p, seed), r in zip(srcs, res):
+    for (p, seed), r, req in zip(srcs, res, reqs):
         if "error" in r:
             failed[p["id"]] = r["error"]
             continue
+        r["settingsMeter"] = req["settings"]["meter"]
         eng.append(engine_piece(p, r, seed))
     used = sorted({e["source"] for e in eng})
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
