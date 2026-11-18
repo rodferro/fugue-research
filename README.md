@@ -68,6 +68,20 @@ Useful variants:
 Results and how to read them: `results/2026-11-17-first-reference-rates.md`,
 `results/2026-11-18-classified-dissonances.md`.
 
+## Expositions (entry-finder)
+
+```bash
+python -m fugue_research entries data/processed/mcma-fugues.jsonl      # → data/processed/mcma-entries.jsonl
+python -m fugue_research rates data/processed/mcma-fugues.jsonl --exposition data/processed/mcma-entries.jsonl
+```
+
+`entries` finds each fugue's subject (what the second voice repeats of the
+first), its entries (diatonic interval matching, so tonal answers match;
+inversion, augmentation and diminution where a voice enters), the exposition
+and the countersubject, and compares Bach's answers with Fugue Lab's
+`makeAnswer`. `rates --exposition` rates only each complete exposition.
+See `results/2026-11-18-entry-finder.md`.
+
 ## How scores are read
 
 MusicXML (`fugue_research/musicxml.py`): one voice per part, in sounding

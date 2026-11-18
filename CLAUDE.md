@@ -13,6 +13,8 @@ fugue_research/
   musicxml.py   MusicXML reader (.mxl/.musicxml), one voice per part; MCMA's format
   voices.py     Line/Piece, finish_piece (quantize, order, stats), Meter; MIDI → Piece
   ingest.py     scan / ingest a dataset folder → JSONL (one piece per line)
+  entries.py    entry-finder: subject, entries, exposition, countersubject; answer check vs makeAnswer
+  keys.py       key plans (title key, bar-by-bar estimate) for the report's interval spelling
   rates.py      reference rates: build report requests, run fugue-cli --jsonl, summarize
   __main__.py   python -m fugue_research <scan|ingest|rates>
 tests/          unittest; midiwriter.py / musicxmlwriter.py build test scores, fake_cli.py stands in for fugue-cli

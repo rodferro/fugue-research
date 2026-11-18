@@ -81,6 +81,12 @@ class HarnessTest(unittest.TestCase):
         self.assertEqual(s["all"]["pieces"], 1)
         self.assertEqual(s["options"]["meters"], ["4/4"])
 
+    def test_exposition_crop(self):
+        pieces = [piece("a", [line((72, 0, 192)), line((60, 0, 192))]), piece("b", [line((72, 0, 96)), line((60, 0, 96))])]
+        with tempfile.TemporaryDirectory() as d:
+            s = compute_rates(pieces, HERE, os.path.join(d, "x"), RateOptions(exposition={"a": 96}), cli=FAKE)
+        self.assertEqual((s["all"]["pieces"], s["all"]["bars"]), (1, 1.0))
+
     def test_bad_cli_raises(self):
         from fugue_research.rates import CliError
         with self.assertRaises(CliError):

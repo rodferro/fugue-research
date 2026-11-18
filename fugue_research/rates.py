@@ -32,6 +32,7 @@ class RateOptions:
     suspensions: bool = True
     classify: bool = True  # False: one strongDissonance count, as before 2026-11-18
     meters: tuple[str, ...] = ()  # only pieces in these time signatures, e.g. ("4/4",); empty = all
+    exposition: dict | None = None  # piece id -> exposition end tick (from `entries`); crop to it and skip pieces without one
     keys: str = "local"  # interval spelling: "local" (bar-by-bar estimate, starting from the title key), "title" (one key), "detect" (report detects one)
 
 
@@ -61,6 +62,8 @@ def build_request(piece: dict, opts: RateOptions) -> tuple[dict, list[str]]:
     voices = [[{"pitch": n["pitch"], "start": n["start"], "dur": n["dur"]} for n in v] for v in piece["voices"]]
     if opts.bars:
         voices = crop(voices, opts.bars * bar)
+    if opts.exposition is not None:
+        voices = crop(voices, opts.exposition[piece["id"]])
     voices = [v for v in voices if v]
     req = {"voices": voices, "ticksPerBeat": beat, "beatsPerBar": beats, "strongEvery": beat, "suspensions": opts.suspensions, "classify": opts.classify}
     home = key_from_title(piece.get("title", ""), piece.get("collection", ""))
@@ -75,7 +78,7 @@ def build_request(piece: dict, opts: RateOptions) -> tuple[dict, list[str]]:
     return req, notes
 
 
-def run_cli(requests: list[dict], fugue_lab: str, cli: str = DEFAULT_CLI) -> list[dict]:
+def run_cli(requests: list[dict], fugue_lab: str, cli: str = DEFAULT_CLI, command: str = "report") -> list[dict]:
     """Send every request through one `fugue-cli report <file> --jsonl` process.
 
     Requests go through a temporary file rather than stdin: a whole corpus is
@@ -85,7 +88,7 @@ def run_cli(requests: list[dict], fugue_lab: str, cli: str = DEFAULT_CLI) -> lis
         path = os.path.join(d, "requests.jsonl")
         with open(path, "w", encoding="utf-8") as f:
             f.writelines(json.dumps(r) + "\n" for r in requests)
-        cmd = shlex.split(cli) + ["report", path, "--jsonl"]
+        cmd = shlex.split(cli) + [command, path, "--jsonl"]
         proc = subprocess.run(cmd, cwd=fugue_lab, capture_output=True, text=True)
     if proc.returncode not in (0, 1):  # 1 = some lines failed; they carry {"error": ...}
         raise CliError(f"{' '.join(cmd)} exited with {proc.returncode}: {proc.stderr.strip()[:500]}")
@@ -179,13 +182,15 @@ def compute_rates(pieces: list[dict], fugue_lab: str, out_prefix: str, opts: Rat
         return not opts.meters or (m is not None and f"{m['numerator']}/{m['denominator']}" in opts.meters)
 
     pieces = [p for p in pieces if "error" in p or meter_ok(p)]
+    if opts.exposition is not None:
+        pieces = [p for p in pieces if "error" in p or p["id"] in opts.exposition]
     usable = [p for p in pieces if "error" not in p]
     built = [build_request(p, opts) for p in usable]
     responses = run_cli([b[0] for b in built], fugue_lab, cli) if built else []
     rows = piece_rows(usable, responses, [b[1] for b in built])
     rows += [{"id": p["id"], "collection": p.get("collection", ""), "error": f"ingest: {p['error']}", "notes": ""} for p in pieces if "error" in p]
     summary = summarize(rows)
-    summary["options"] = {"beat": opts.beat, "bars": opts.bars, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters), "keys": opts.keys}
+    summary["options"] = {"beat": opts.beat, "bars": opts.bars, "suspensions": opts.suspensions, "classify": opts.classify, "meters": list(opts.meters), "keys": opts.keys, "exposition": opts.exposition is not None}
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     fields: list[str] = []
     for r in rows:

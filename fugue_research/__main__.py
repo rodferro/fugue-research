@@ -41,8 +41,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--no-suspensions", action="store_true", help="count suspensions as strong-beat dissonances")
     r.add_argument("--meter", action="append", default=[], help="only pieces in this time signature, e.g. 4/4 (repeatable)")
     r.add_argument("--keys", choices=["local", "title", "detect"], default="local", help="key plan for interval spelling (see fugue_research/keys.py)")
+    r.add_argument("--exposition", default=None, help="entries JSONL from `entries`: rate only each complete exposition")
     r.add_argument("--no-classify", action="store_true", help="one strongDissonance count instead of the six kinds (reproduces rates before 2026-11-18)")
     r.add_argument("--title", default="Reference rates")
+
+    e = sub.add_parser("entries", help="find subject, entries, exposition and countersubject in each piece")
+    e.add_argument("pieces", help="JSONL from `ingest`")
+    e.add_argument("--out", default="data/processed/mcma-entries.jsonl")
+    e.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB, help="compare Bach's answers with Fugue Lab's (needs fugue-cli)")
+    e.add_argument("--cli", default=DEFAULT_CLI)
+    e.add_argument("--no-answer-check", action="store_true")
 
     a = p.parse_args(argv)
     if a.cmd == "scan":
@@ -50,8 +58,16 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "ingest":
         res = ingest(a.root, a.out, a.include or None, a.exclude or None, a.tpq)
         print(f"{a.out}: {res['ok']} pieces written, {res['failed']} failed, of {res['selected']} selected")
+    elif a.cmd == "entries":
+        from .entries import run as run_entries
+        print(run_entries(read_pieces(a.pieces), a.out, None if a.no_answer_check else os.path.abspath(a.fugue_lab), a.cli))
     elif a.cmd == "rates":
-        opts = RateOptions(beat=a.beat, bars=a.bars, suspensions=not a.no_suspensions, classify=not a.no_classify, meters=tuple(a.meter), keys=a.keys)
+        expo = None
+        if a.exposition:
+            import json as _json
+            with open(a.exposition, encoding="utf-8") as f:
+                expo = {d["id"]: d["exposition_end"] for d in map(_json.loads, f) if d.get("complete")}
+        opts = RateOptions(beat=a.beat, bars=a.bars, suspensions=not a.no_suspensions, classify=not a.no_classify, meters=tuple(a.meter), keys=a.keys, exposition=expo)
         try:
             summary = compute_rates(read_pieces(a.pieces), os.path.abspath(a.fugue_lab), a.out, opts, a.cli, a.title)
         except CliError as e:
