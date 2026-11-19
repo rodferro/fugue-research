@@ -95,6 +95,17 @@ Generates an exposition from each of Bach's subjects (same voices and entry
 order; subject lengths from Algomus where available) and rates both sides
 with the same report. See `results/2026-11-18-heldout.md`.
 
+Language-model arm: the same saved requests, asked in ABC (`fugue_research/llm.py`, `abc.py`).
+`ask` is resumable and can run anywhere with a backend: a shell command that reads the prompt on stdin
+(`claude -p`), or the Anthropic API (`--backend anthropic --target <model>`, needs `ANTHROPIC_API_KEY`).
+
+```bash
+python -m fugue_research llm prompts --requests runs/heldout-requests.jsonl --out runs/arm-llm
+python -m fugue_research llm ask --out runs/arm-llm --target "cd /tmp && claude -p" --jobs 4 --limit 5
+python -m fugue_research llm rate --out runs/arm-llm   # parse, check the subject, find the exposition, rate like Bach
+python scripts/compare_arms.py --split all runs/heldout runs/arm-llm
+```
+
 ## How scores are read
 
 MusicXML (`fugue_research/musicxml.py`): one voice per part, in sounding

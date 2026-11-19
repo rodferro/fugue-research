@@ -65,6 +65,19 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--arm", choices=["soft", "hard"], default="soft", help="hard = the engine's hard-constraint baseline, no rewards")
     h.add_argument("--cli", default=DEFAULT_CLI)
 
+    lm = sub.add_parser("llm", help="language-model arm: prompts from saved heldout requests, ask, rate")
+    lm.add_argument("step", choices=["prompts", "ask", "rate"])
+    lm.add_argument("--out", default="runs/arm-llm", help="prefix for <out>-prompts/-responses/-checks.jsonl and the tables")
+    lm.add_argument("--requests", default="runs/heldout-requests.jsonl", help="prompts: a heldout requests file")
+    lm.add_argument("--backend", choices=["command", "anthropic"], default="command")
+    lm.add_argument("--target", default="claude -p", help='command: shell command reading the prompt on stdin; anthropic: model name')
+    lm.add_argument("--jobs", type=int, default=1)
+    lm.add_argument("--limit", type=int, default=None, help="ask: at most this many prompts this run")
+    lm.add_argument("pieces", nargs="?", default="data/processed/mcma-fugues.jsonl")
+    lm.add_argument("--entries", default="data/processed/mcma-entries.jsonl")
+    lm.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB)
+    lm.add_argument("--cli", default=DEFAULT_CLI)
+
     a = p.parse_args(argv)
     if a.cmd == "scan":
         print(scan(a.root, a.include or None, a.exclude or None, a.show))
@@ -74,6 +87,18 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "entries":
         from .entries import run as run_entries
         print(run_entries(read_pieces(a.pieces), a.out, None if a.no_answer_check else os.path.abspath(a.fugue_lab), a.cli))
+    elif a.cmd == "llm":
+        from . import llm
+        if a.step == "prompts":
+            print(f"{llm.write_prompts(a.requests, a.out)} prompts -> {a.out}-prompts.jsonl")
+        elif a.step == "ask":
+            print(llm.ask(a.out, a.backend, a.target, a.jobs, a.limit))
+        else:
+            txt, sb, se = llm.rate(a.out, a.pieces, a.entries, os.path.abspath(a.fugue_lab), a.cli)
+            print(txt)
+            if se:
+                print(markdown(sb, "Bach's expositions"))
+                print(markdown(se, "Language model on Bach's subjects"))
     elif a.cmd == "heldout":
         from .heldout import run as run_heldout
         import json as _json
