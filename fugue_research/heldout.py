@@ -178,7 +178,9 @@ def load_requests(path: str, pieces: dict[str, dict], split: str = "all") -> tup
 
 
 def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, cli: str, seeds: int, out_prefix: str,
-        split: str = "all", rewards: dict | None = None, requests_path: str | None = None) -> tuple[str, dict, dict]:
+        split: str = "all", rewards: dict | None = None, requests_path: str | None = None,
+        arm: str = "soft") -> tuple[str, dict, dict]:
+    """arm "hard" asks the engine for its hard-constraint baseline (settings.constraints); saved requests keep their own arm."""
     from .ingest import read_pieces
 
     pieces = {p["id"]: p for p in read_pieces(pieces_path) if "error" not in p}
@@ -188,15 +190,20 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
         reqs, srcs, skipped = load_requests(requests_path, pieces, split)
     else:
         reqs, srcs, skipped = build_requests(pieces, analyses, ref_lens, seeds, split, rewards)
+        if arm != "soft":
+            for req in reqs:
+                req["settings"]["constraints"] = arm
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     save_requests(out_prefix + "-requests.jsonl", reqs, srcs)
     res = run_cli(reqs, fugue_lab, cli, "generate")
     eng, failed = [], {}
+    relax: dict[int, list[int]] = {}
     for (p, seed), r, req in zip(srcs, res, reqs):
         if "error" in r:
             failed[p["id"]] = r["error"]
             continue
         r["settingsMeter"] = req["settings"]["meter"]
+        relax.setdefault(req["settings"]["voices"], []).append(r.get("hardRelaxations", 0))
         eng.append(engine_piece(p, r, seed))
     used = sorted({e["source"] for e in eng})
     with open(out_prefix + "-engine.jsonl", "w", encoding="utf-8") as f:
@@ -205,13 +212,17 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
     expo = {a["id"]: a["exposition_end"] for a in analyses.values() if a.get("complete")}
     bach = [pieces[i] for i in used]
     sb = compute_rates(bach, fugue_lab, out_prefix + "-bach", RateOptions(exposition=expo), cli, "Bach's expositions (held-out set)")
-    se = compute_rates(eng, fugue_lab, out_prefix + "-engine", RateOptions(keys="plan"), cli, f"Engine on Bach's subjects ({len({sd for _, sd in srcs})} seeds)")
+    arms = sorted({req["settings"].get("constraints", "soft") for req in reqs}) or ["soft"]
+    se = compute_rates(eng, fugue_lab, out_prefix + "-engine", RateOptions(keys="plan"), cli, f"Engine ({'/'.join(arms)}) on Bach's subjects ({len({sd for _, sd in srcs})} seeds)")
     lines = [f"split {split}: {len(used)} subjects ({sum(1 for i in used if i in ref_lens)} with Algomus subject lengths), {len(eng)} generated expositions"]
     if skipped:
         reasons: dict[str, int] = {}
         for w in skipped.values():
             reasons[w] = reasons.get(w, 0) + 1
         lines.append("skipped: " + ", ".join(f"{k} {v}" for k, v in sorted(reasons.items(), key=lambda kv: -kv[1])))
+    if any(sum(v) for v in relax.values()):
+        lines.append("hard-rule relaxations per exposition: " + ", ".join(
+            f"{nv} voices {sum(v) / len(v):.2f} ({sum(1 for x in v if x)} of {len(v)} with any)" for nv, v in sorted(relax.items())))
     if failed:
         lines.append(f"engine failed on {len(failed)}: " + "; ".join(f"{k}: {v}" for k, v in list(failed.items())[:5]))
     return "\n".join(lines), sb, se

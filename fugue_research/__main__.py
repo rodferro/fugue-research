@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB)
     h.add_argument("--split", choices=["all", "dev", "test"], default="all", help="test = WTC I, dev = the rest")
     h.add_argument("--rewards", default=None, help='JSON overrides per voice count, e.g. {"3": {"suspension": 2}}')
+    h.add_argument("--arm", choices=["soft", "hard"], default="soft", help="hard = the engine's hard-constraint baseline, no rewards")
     h.add_argument("--cli", default=DEFAULT_CLI)
 
     a = p.parse_args(argv)
@@ -77,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
         from .heldout import run as run_heldout
         import json as _json
         rw = {int(k): v for k, v in _json.loads(a.rewards).items()} if a.rewards else None
-        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw, a.requests)
+        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw, a.requests, a.arm)
         print(txt)
         print(markdown(sb, "Bach's expositions"))
         print(markdown(se, "Engine on Bach's subjects"))

@@ -87,6 +87,8 @@ See `results/2026-11-18-entry-finder.md`.
 ```bash
 python -m fugue_research heldout            # → runs/heldout-{requests.jsonl,engine.jsonl,bach.*,engine.*} (gitignored)
 python -m fugue_research heldout --requests runs/heldout-requests.jsonl --out results/heldout   # rerun the same inputs, keep the tables
+python -m fugue_research heldout --arm hard --out runs/heldout-hard   # baseline: rules as hard constraints, no rewards
+python scripts/compare_arms.py --split dev runs/heldout runs/heldout-hard   # arms side by side
 ```
 
 Generates an exposition from each of Bach's subjects (same voices and entry
