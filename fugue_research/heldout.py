@@ -134,13 +134,8 @@ def split_of(piece: dict) -> str:
     return "test" if piece.get("collection", "").endswith("book_I") else "dev"
 
 
-def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, cli: str, seeds: int, out_prefix: str,
-        split: str = "all", rewards: dict | None = None) -> tuple[str, dict, dict]:
-    from .ingest import read_pieces
-
-    pieces = {p["id"]: p for p in read_pieces(pieces_path) if "error" not in p}
-    analyses = {a["id"]: a for a in read_pieces(entries_path)}
-    ref_lens = reference_lengths(refs)
+def build_requests(pieces: dict[str, dict], analyses: dict[str, dict], ref_lens: dict, seeds: int, split: str = "all",
+                   rewards: dict | None = None) -> tuple[list[dict], list[tuple[dict, int]], dict]:
     reqs, srcs, skipped = [], [], {}
     for pid, a in analyses.items():
         p = pieces.get(pid)
@@ -153,6 +148,48 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
                 break
             reqs.append(req)
             srcs.append((p, seed))
+    return reqs, srcs, skipped
+
+
+def save_requests(path: str, reqs: list[dict], srcs: list[tuple[dict, int]]) -> None:
+    """One line per generated exposition: {"id", "seed", "request"}, the exact input given to fugue-cli."""
+    with open(path, "w", encoding="utf-8") as f:
+        for req, (p, seed) in zip(reqs, srcs):
+            f.write(json.dumps({"id": p["id"], "seed": seed, "request": req}) + "\n")
+
+
+def load_requests(path: str, pieces: dict[str, dict], split: str = "all") -> tuple[list[dict], list[tuple[dict, int]], dict]:
+    """Requests saved by save_requests, paired with their pieces; ids missing from the corpus are skipped."""
+    reqs, srcs, skipped = [], [], {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            p = pieces.get(row["id"])
+            if p is None:
+                skipped[row["id"]] = "not in corpus"
+                continue
+            if split != "all" and split_of(p) != split:
+                continue
+            reqs.append(row["request"])
+            srcs.append((p, row["seed"]))
+    return reqs, srcs, skipped
+
+
+def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, cli: str, seeds: int, out_prefix: str,
+        split: str = "all", rewards: dict | None = None, requests_path: str | None = None) -> tuple[str, dict, dict]:
+    from .ingest import read_pieces
+
+    pieces = {p["id"]: p for p in read_pieces(pieces_path) if "error" not in p}
+    analyses = {a["id"]: a for a in read_pieces(entries_path)}
+    ref_lens = reference_lengths(refs)
+    if requests_path:
+        reqs, srcs, skipped = load_requests(requests_path, pieces, split)
+    else:
+        reqs, srcs, skipped = build_requests(pieces, analyses, ref_lens, seeds, split, rewards)
+    os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
+    save_requests(out_prefix + "-requests.jsonl", reqs, srcs)
     res = run_cli(reqs, fugue_lab, cli, "generate")
     eng, failed = [], {}
     for (p, seed), r, req in zip(srcs, res, reqs):
@@ -162,14 +199,13 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
         r["settingsMeter"] = req["settings"]["meter"]
         eng.append(engine_piece(p, r, seed))
     used = sorted({e["source"] for e in eng})
-    os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     with open(out_prefix + "-engine.jsonl", "w", encoding="utf-8") as f:
         for e in eng:
             f.write(json.dumps(e) + "\n")
     expo = {a["id"]: a["exposition_end"] for a in analyses.values() if a.get("complete")}
     bach = [pieces[i] for i in used]
     sb = compute_rates(bach, fugue_lab, out_prefix + "-bach", RateOptions(exposition=expo), cli, "Bach's expositions (held-out set)")
-    se = compute_rates(eng, fugue_lab, out_prefix + "-engine", RateOptions(keys="plan"), cli, f"Engine on Bach's subjects ({seeds} seeds)")
+    se = compute_rates(eng, fugue_lab, out_prefix + "-engine", RateOptions(keys="plan"), cli, f"Engine on Bach's subjects ({len({sd for _, sd in srcs})} seeds)")
     lines = [f"split {split}: {len(used)} subjects ({sum(1 for i in used if i in ref_lens)} with Algomus subject lengths), {len(eng)} generated expositions"]
     if skipped:
         reasons: dict[str, int] = {}

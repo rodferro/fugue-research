@@ -1,6 +1,8 @@
+import os
+import tempfile
 import unittest
 
-from fugue_research.heldout import subject_request
+from fugue_research.heldout import build_requests, load_requests, save_requests, subject_request
 
 
 def piece(num=4, den=4, beat=24, beats=4, voices=3, notes=None):
@@ -53,6 +55,23 @@ class SubjectRequestTest(unittest.TestCase):
     def test_skips(self):
         self.assertEqual(subject_request(piece(voices=5), analysis(piece(voices=5)), None, 1)[1], "5 voices")
         self.assertEqual(subject_request(piece(5, 8, 12, 5), analysis(piece()), None, 1)[1], "meter 5/8")
+
+
+class SavedRequestsTest(unittest.TestCase):
+    def test_saved_requests_reload_exactly(self):
+        p = piece()
+        a = dict(analysis(p), id="x", complete=True)
+        reqs, srcs, skipped = build_requests({"x": p}, {"x": a}, {}, 2)
+        self.assertEqual(([s for _, s in srcs], skipped), ([1, 2], {}))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "r.jsonl")
+            save_requests(path, reqs, srcs)
+            back, bsrcs, bskipped = load_requests(path, {"x": p})
+            self.assertEqual(back, reqs)
+            self.assertEqual([(q["id"], s) for q, s in bsrcs], [("x", 1), ("x", 2)])
+            self.assertEqual(load_requests(path, {"x": p}, "test")[0], [])  # "" collection is dev
+            self.assertEqual(load_requests(path, {})[2], {"x": "not in corpus"})
+
 
 if __name__ == "__main__":
     unittest.main()

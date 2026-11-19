@@ -85,7 +85,8 @@ See `results/2026-11-18-entry-finder.md`.
 ## Held-out test (engine on Bach's subjects)
 
 ```bash
-python -m fugue_research heldout            # → results/heldout-{bach,engine}.{csv,json,md}
+python -m fugue_research heldout            # → runs/heldout-{requests.jsonl,engine.jsonl,bach.*,engine.*} (gitignored)
+python -m fugue_research heldout --requests runs/heldout-requests.jsonl --out results/heldout   # rerun the same inputs, keep the tables
 ```
 
 Generates an exposition from each of Bach's subjects (same voices and entry

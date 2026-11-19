@@ -57,7 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--entries", default="data/processed/mcma-entries.jsonl")
     h.add_argument("--refs", default="data/raw/algomus/fugues/bach-wtc-i", help="Algomus .dez folder for subject lengths (optional)")
     h.add_argument("--seeds", type=int, default=5)
-    h.add_argument("--out", default="results/heldout")
+    h.add_argument("--out", default="runs/heldout", help="output prefix; runs/ is gitignored, pass results/... to keep a run")
+    h.add_argument("--requests", default=None, help="reuse a saved <out>-requests.jsonl instead of building requests (ignores --seeds and --rewards)")
     h.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB)
     h.add_argument("--split", choices=["all", "dev", "test"], default="all", help="test = WTC I, dev = the rest")
     h.add_argument("--rewards", default=None, help='JSON overrides per voice count, e.g. {"3": {"suspension": 2}}')
@@ -76,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
         from .heldout import run as run_heldout
         import json as _json
         rw = {int(k): v for k, v in _json.loads(a.rewards).items()} if a.rewards else None
-        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw)
+        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw, a.requests)
         print(txt)
         print(markdown(sb, "Bach's expositions"))
         print(markdown(se, "Engine on Bach's subjects"))

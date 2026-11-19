@@ -8,3 +8,5 @@ data/processed/*
 !data/processed/.gitkeep
 .DS_Store
 *.egg-info/
+# Scratch runs (heldout's default output); copy to results/ to keep one.
+runs/
