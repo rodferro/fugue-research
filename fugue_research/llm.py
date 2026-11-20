@@ -86,7 +86,8 @@ def _read_jsonl(path: str) -> list[dict]:
 def ask_command(cmd: str, prompt: str, timeout: int = 900) -> str:
     r = subprocess.run(cmd, shell=True, input=prompt, capture_output=True, text=True, timeout=timeout)
     if r.returncode != 0:
-        raise RuntimeError(f"exit {r.returncode}: {r.stderr.strip()[:300]}")
+        msg = (r.stderr.strip() or r.stdout.strip())[:300]  # claude -p reports some errors on stdout
+        raise RuntimeError(f"exit {r.returncode}: {msg}")
     return r.stdout
 
 
@@ -116,13 +117,20 @@ def ask(out_prefix: str, backend: str, target: str, jobs: int = 1, limit: int | 
         except Exception as e:  # noqa: BLE001 — recorded and retried on the next run
             return {"id": p["id"], "seed": p["seed"], "backend": backend, "target": target, "error": str(e)}
 
-    ok = 0
+    ok = errors = streak = 0
     with open(out_prefix + "-responses.jsonl", "a", encoding="utf-8") as f, ThreadPoolExecutor(jobs) as ex:
-        for r in ex.map(one, todo):
+        for i, r in enumerate(ex.map(one, todo), 1):
             f.write(json.dumps(r) + "\n")
             f.flush()
             ok += "response" in r
-    return f"asked {len(todo)} ({ok} answered, {len(todo) - ok} errors); {len(done) + ok} of {len(prompts)} answered in all"
+            errors += "error" in r
+            streak = streak + 1 if "error" in r else 0
+            print(f"[{i}/{len(todo)}] {r['id']} s{r['seed']}: " + ("ok" if "response" in r else r["error"][:120]), flush=True)
+            if streak >= 5:
+                print("5 errors in a row: stopping (usage limit, or a broken command?)", flush=True)
+                ex.shutdown(cancel_futures=True)
+                break
+    return f"asked {ok + errors} ({ok} answered, {errors} errors); {len(done) + ok} of {len(prompts)} answered in all"
 
 
 def subject_kept(voice: list[dict], req: dict) -> bool:
