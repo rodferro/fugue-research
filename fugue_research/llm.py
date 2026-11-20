@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -50,7 +52,41 @@ total length. Don't use repeat signs.
 """
 
 
-def prompt_for(req: dict) -> str:
+GUIDE = """
+How Bach writes these expositions (aim for this):
+- Strong-beat dissonance is frequent and always treated. Suspensions are the main kind: the note is
+  prepared as a consonance on the weak beat before, held (tied) into the strong beat where it becomes
+  dissonant, and resolved down by step. Accented passing tones and chordal sevenths also occur.
+  In Bach's own {n}-voice expositions there are on average about {total:.2f} treated strong-beat
+  dissonances per bar, about {susp:.2f} of them suspensions. Aim for that density.
+- On weak beats, use passing and neighbour tones freely.
+- No parallel fifths or octaves between any two voices, ever, including across a bar line.
+- Keep the voices rhythmically independent (when one moves in short notes, another holds or moves slower).
+  Voices may cross briefly; a countersubject should work in invertible counterpoint with the subject.
+
+Before you answer, check your draft: every pair of voices for parallel fifths and octaves, and every
+strong-beat dissonance for preparation and stepwise resolution. Fix what you find. You may think and
+check in plain text first; then end your reply with the final ABC in one code block (only the last code
+block is read).
+"""
+
+
+def guide_targets(bach_summary_path: str) -> dict[int, dict[str, float]]:
+    """Per voice count: Bach's treated strong-beat dissonance and suspensions per bar, from a rates summary
+    (use the development split's, so nothing from the test set reaches the prompt)."""
+    with open(bach_summary_path, encoding="utf-8") as f:
+        g = json.load(f)["byVoices"]
+    kinds = ["suspension", "ornamentedSuspension", "retardation", "passingTone", "neighbourTone", "chordalSeventh",
+             "appoggiatura", "escapeTone", "anticipation", "pedalPoint"]
+    out = {}
+    for nv, v in g.items():
+        k = v["kinds"]
+        per = lambda name: k.get(name, {}).get("perBar", 0.0)  # noqa: E731
+        out[int(nv)] = {"total": sum(per(x) for x in kinds), "susp": per("suspension") + per("ornamentedSuspension")}
+    return out
+
+
+def prompt_for(req: dict, style: str = "plain", targets: dict[int, dict[str, float]] | None = None) -> str:
     s = req["settings"]
     tq = s["ticksPerQuarter"]
     num, den = (int(x) for x in s["meter"].split("/"))
@@ -60,18 +96,28 @@ def prompt_for(req: dict) -> str:
     fifths = key_fifths(k)
     subject = write_voice(req["subject"], bar, tq // 2, fifths, key.get("mode") == "minor" or fifths >= 0)
     order = s["entryOrder"]
-    return PROMPT.format(meter=s["meter"], key=k, subject=subject, n=s["voices"],
+    text = PROMPT.format(meter=s["meter"], key=k, subject=subject, n=s["voices"],
                          order=", ".join(f"V:{v + 1}" for v in order), first=order[0] + 1)
+    if style == "guided":
+        t = (targets or {}).get(s["voices"])
+        guide = GUIDE.format(n=s["voices"], **(t or {"total": 0, "susp": 0}))
+        if t is None:  # no Bach figures for this voice count (the development split has no 2-voice fugue)
+            guide = re.sub(r"\n  In Bach's own.*?Aim for that density\.", "", guide, flags=re.S)
+        text = text.replace("Reply with one ABC code block and nothing else. Use exactly", "In the final ABC block, use exactly")
+        text += guide
+    return text
 
 
-def write_prompts(requests_path: str, out_prefix: str) -> int:
+def write_prompts(requests_path: str, out_prefix: str, style: str = "plain", guide: str | None = None) -> int:
+    targets = guide_targets(guide) if guide else None
     n = 0
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     with open(requests_path, encoding="utf-8") as f, open(out_prefix + "-prompts.jsonl", "w", encoding="utf-8") as g:
         for line in f:
             if line.strip():
                 row = json.loads(line)
-                g.write(json.dumps({"id": row["id"], "seed": row["seed"], "request": row["request"], "prompt": prompt_for(row["request"])}) + "\n")
+                g.write(json.dumps({"id": row["id"], "seed": row["seed"], "request": row["request"], "style": style,
+                                    "prompt": prompt_for(row["request"], style, targets)}) + "\n")
                 n += 1
     return n
 
@@ -103,16 +149,42 @@ def ask_anthropic(model: str, prompt: str, max_tokens: int = 16000) -> str:
     return "".join(b.get("text", "") for b in data.get("content", []))
 
 
-def ask(out_prefix: str, backend: str, target: str, jobs: int = 1, limit: int | None = None) -> str:
+def ask_openai(model: str, prompt: str, max_tokens: int = 32000) -> str:
+    """OpenAI chat completions (API credits, not a ChatGPT subscription); needs OPENAI_API_KEY."""
+    key = os.environ.get("OPENAI_API_KEY")
+    if not key:
+        raise RuntimeError("OPENAI_API_KEY is not set")
+    body = json.dumps({"model": model, "max_completion_tokens": max_tokens,
+                       "messages": [{"role": "user", "content": prompt}]}).encode()
+    req = urllib.request.Request("https://api.openai.com/v1/chat/completions", body, {
+        "authorization": f"Bearer {key}", "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=900) as r:
+            data = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code}: {e.read().decode(errors='replace')[:300]}") from None
+    return data["choices"][0]["message"].get("content") or ""
+
+
+BACKENDS = {"anthropic": ask_anthropic, "openai": ask_openai}
+
+
+def ask(out_prefix: str, backend: str, target: str, jobs: int = 1, limit: int | None = None,
+        seeds: set[int] | None = None) -> str:
     """Answer every prompt not answered yet. backend "command": `target` is a shell command reading the
-    prompt on stdin (e.g. "claude -p"); backend "anthropic": `target` is a model name."""
+    prompt on stdin (e.g. "claude -p", "codex exec -"); "anthropic" or "openai": `target` is a model name."""
     prompts = _read_jsonl(out_prefix + "-prompts.jsonl")
     done = {(r["id"], r["seed"]) for r in _read_jsonl(out_prefix + "-responses.jsonl") if "response" in r}
-    todo = [p for p in prompts if (p["id"], p["seed"]) not in done][:limit]
+    # Seed by seed: every subject gets its first sample before any gets a second, so a run cut short
+    # (credits, limits) still covers the whole set evenly.
+    todo = sorted((p for p in prompts if (p["id"], p["seed"]) not in done), key=lambda p: p["seed"])
+    if seeds:
+        todo = [p for p in todo if p["seed"] in seeds]
+    todo = todo[:limit]
 
     def one(p: dict) -> dict:
         try:
-            text = ask_command(target, p["prompt"]) if backend == "command" else ask_anthropic(target, p["prompt"])
+            text = ask_command(target, p["prompt"]) if backend == "command" else BACKENDS[backend](target, p["prompt"])
             return {"id": p["id"], "seed": p["seed"], "backend": backend, "target": target, "response": text}
         except Exception as e:  # noqa: BLE001 — recorded and retried on the next run
             return {"id": p["id"], "seed": p["seed"], "backend": backend, "target": target, "error": str(e)}
@@ -255,3 +327,80 @@ def rate(out_prefix: str, pieces_path: str, entries_path: str, fugue_lab: str, c
     sb = compute_rates([pieces[i] for i in used], fugue_lab, out_prefix + "-bach", RateOptions(exposition=expo), cli, "Bach's expositions (subjects the model answered)")
     se = compute_rates(rated, fugue_lab, out_prefix + "-engine", RateOptions(exposition=ends), cli, "Language model on Bach's subjects")
     return "\n".join(lines), sb, se
+
+
+REVISE = """{prompt}
+
+Here is your draft:
+
+```
+{draft}
+```
+
+A counterpoint checker read your draft and found:
+{issues}
+
+Revise the exposition to fix these, keeping the subject and the entries as they are. You may think in plain
+text first; end your reply with the complete revised exposition in one ABC code block (only the last
+code block is read).
+"""
+
+
+def _where(tick: int, piece: dict) -> str:
+    m = piece["meter"]
+    bar = m["beatTicks"] * m["beatsPerBar"]
+    beat = Fraction(tick % bar, m["beatTicks"]) + 1
+    b = str(beat.numerator) if beat.denominator == 1 else f"{float(beat):g}"
+    return f"bar {tick // bar + 1}, beat {b}"
+
+
+def feedback(piece: dict | None, reason: str, issues: list[dict], targets: dict | None, nv: int) -> str:
+    """The checker's findings as a short list for the model."""
+    if piece is None:
+        return f"- It could not be used: {reason}."
+    lines = []
+    names = {"parallel5": "parallel fifths", "parallel8": "parallel octaves", "unexplainedDissonance": "a strong-beat dissonance that is not prepared and resolved",
+             "chromaticClash": "a chromatic clash (two spellings of one note at once)"}
+    for i in sorted((i for i in issues if i["kind"] in names), key=lambda i: i["tick"])[:20]:
+        a, b = i["voices"]
+        lines.append(f"- {names[i['kind']]} between V:{a + 1} and V:{b + 1} at {_where(i['tick'], piece)}")
+    if targets and nv in targets:
+        m = piece["meter"]
+        bars = piece["length"] / (m["beatTicks"] * m["beatsPerBar"])
+        treated = {"suspension", "ornamentedSuspension", "retardation", "passingTone", "neighbourTone", "chordalSeventh",
+                   "appoggiatura", "escapeTone", "anticipation", "pedalPoint"}
+        total = sum(1 for i in issues if i["kind"] in treated) / bars if bars else 0
+        susp = sum(1 for i in issues if i["kind"] in ("suspension", "ornamentedSuspension")) / bars if bars else 0
+        t = targets[nv]
+        lines.append(f"- Treated strong-beat dissonance: {total:.2f} per bar ({susp:.2f} suspensions); "
+                     f"Bach averages {t['total']:.2f} ({t['susp']:.2f} suspensions).")
+    return "\n".join(lines) if lines else "- No problems."
+
+
+def write_revisions(from_prefix: str, out_prefix: str, pieces_path: str, fugue_lab: str, cli: str, guide: str | None = None) -> int:
+    """Prompts for a second pass: each reply of `from_prefix` with the checker's findings."""
+    from .ingest import read_pieces
+    from .rates import RateOptions, build_request, run_cli
+
+    targets = guide_targets(guide) if guide else None
+    pieces = {p["id"]: p for p in read_pieces(pieces_path) if "error" not in p}
+    prompts = {(p["id"], p["seed"]): p for p in _read_jsonl(from_prefix + "-prompts.jsonl")}
+    latest = {(r["id"], r["seed"]): r for r in _read_jsonl(from_prefix + "-responses.jsonl") if "response" in r}
+    items, reqs = [], []
+    for key, r in sorted(latest.items()):
+        p, src = prompts.get(key), pieces.get(key[0])
+        if p is None or src is None:
+            continue
+        piece, reason = reply_piece(src, p["request"], key[1], r["response"])
+        items.append((key, p, piece, reason, extract(r["response"]).strip()))
+        if piece is not None:
+            reqs.append(build_request(piece, RateOptions())[0])
+    res = iter(run_cli(reqs, fugue_lab, cli) if reqs else [])
+    os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
+    with open(out_prefix + "-prompts.jsonl", "w", encoding="utf-8") as f:
+        for (pid, seed), p, piece, reason, draft in items:
+            issues = next(res).get("issues", []) if piece is not None else []
+            text = REVISE.format(prompt=p["prompt"].rstrip(), draft=draft,
+                                 issues=feedback(piece, reason, issues, targets, p["request"]["settings"]["voices"]))
+            f.write(json.dumps({"id": pid, "seed": seed, "request": p["request"], "style": p.get("style", "plain") + "+revise", "prompt": text}) + "\n")
+    return len(items)

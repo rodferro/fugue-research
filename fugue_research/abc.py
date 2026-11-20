@@ -165,9 +165,9 @@ class _Voice:
 
 
 def extract(text: str) -> str:
-    """The ABC in a reply: the first fenced block if there is one, else the whole text."""
-    m = re.search(r"```[a-zA-Z]*\n(.*?)```", text, re.S)
-    return m.group(1) if m else text
+    """The ABC in a reply: the last fenced block if there is one (a reply may show drafts first), else the whole text."""
+    blocks = re.findall(r"```[a-zA-Z]*\n(.*?)```", text, re.S)
+    return blocks[-1] if blocks else text
 
 
 def parse(text: str, ticks_per_quarter: int = 48) -> dict:

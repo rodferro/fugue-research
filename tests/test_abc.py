@@ -1,7 +1,7 @@
 import unittest
 
 from fugue_research.abc import AbcError, extract, key_fifths, key_name, parse, signature, spell, write_voice
-from fugue_research.llm import prompt_for, reply_piece, subject_kept
+from fugue_research.llm import feedback, prompt_for, reply_piece, subject_kept
 
 
 SUBJECT = [{"pitch": 62, "start": 2, "dur": 2}, {"pitch": 69, "start": 4, "dur": 4}, {"pitch": 70, "start": 8, "dur": 2},
@@ -44,6 +44,7 @@ class AbcTest(unittest.TestCase):
 
     def test_extract(self):
         self.assertEqual(extract("Here:\n```abc\nK:C\nC\n```\nDone"), "K:C\nC\n")
+        self.assertEqual(extract("draft\n```\nK:C\nC\n```\nfixed\n```abc\nK:C\nD\n```"), "K:C\nD\n")  # the last block
 
 
 class ReplyTest(unittest.TestCase):
@@ -52,6 +53,24 @@ class ReplyTest(unittest.TestCase):
         self.assertIn("K:Dm", p)
         self.assertIn("Entry order: V:2, V:1. Voice 2", p)
         self.assertTrue(subject_kept(parse(extract(p), 48)["voices"][0], REQ))
+
+    def test_guided_prompt(self):
+        targets = {3: {"total": 0.5, "susp": 0.3}}
+        p3 = prompt_for(dict(REQ, settings=dict(REQ["settings"], voices=3, entryOrder=[1, 0, 2])), "guided", targets)
+        self.assertIn("about 0.50 treated strong-beat\n  dissonances per bar, about 0.30 of them suspensions", p3)
+        self.assertIn("In the final ABC block, use exactly", p3)
+        p2 = prompt_for(REQ, "guided", targets)  # no figures for 2 voices: the sentence goes, the rest stays
+        self.assertNotIn("Bach's own", p2)
+        self.assertIn("No parallel fifths", p2)
+
+    def test_feedback(self):
+        piece = {"meter": {"beatTicks": 48, "beatsPerBar": 4}, "length": 192 * 2}
+        issues = [{"kind": "parallel8", "tick": 192 + 72, "voices": [1, 3]}, {"kind": "suspension", "tick": 0, "voices": [0, 1]},
+                  {"kind": "passingTone", "tick": 192, "voices": [0, 1]}]
+        fb = feedback(piece, "", issues, {4: {"total": 0.9, "susp": 0.5}}, 4)
+        self.assertEqual(fb.splitlines(), ["- parallel octaves between V:2 and V:4 at bar 2, beat 2.5",
+                                           "- Treated strong-beat dissonance: 1.00 per bar (0.50 suspensions); Bach averages 0.90 (0.50 suspensions)."])
+        self.assertEqual(feedback(None, "subject changed", [], None, 4), "- It could not be used: subject changed.")
 
     def test_subject_check(self):
         k = [{"pitch": n["pitch"] - 12, "start": n["start"] * 12, "dur": n["dur"] * 12} for n in SUBJECT]

@@ -66,13 +66,17 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--cli", default=DEFAULT_CLI)
 
     lm = sub.add_parser("llm", help="language-model arm: prompts from saved heldout requests, ask, rate")
-    lm.add_argument("step", choices=["prompts", "ask", "rate"])
+    lm.add_argument("step", choices=["prompts", "revise", "ask", "rate"])
+    lm.add_argument("--style", choices=["plain", "guided"], default="plain", help="prompts: guided adds a style guide and a self-check")
+    lm.add_argument("--guide", default=None, help="Bach rates summary for the guide's figures (use the dev split's -bach.json)")
+    lm.add_argument("--from", dest="from_prefix", default=None, help="revise: the arm whose replies get the checker's feedback")
     lm.add_argument("--out", default="runs/arm-llm", help="prefix for <out>-prompts/-responses/-checks.jsonl and the tables")
     lm.add_argument("--requests", default="runs/heldout-requests.jsonl", help="prompts: a heldout requests file")
-    lm.add_argument("--backend", choices=["command", "anthropic"], default="command")
-    lm.add_argument("--target", default="claude -p", help='command: shell command reading the prompt on stdin; anthropic: model name')
+    lm.add_argument("--backend", choices=["command", "anthropic", "openai"], default="command")
+    lm.add_argument("--target", default="claude -p", help='command: shell command reading the prompt on stdin; anthropic/openai: model name')
     lm.add_argument("--jobs", type=int, default=1)
     lm.add_argument("--limit", type=int, default=None, help="ask: at most this many prompts this run")
+    lm.add_argument("--seeds", default=None, help="ask: only these samples, e.g. 1,2 (the default asks seed 1 for every subject first)")
     lm.add_argument("pieces", nargs="?", default="data/processed/mcma-fugues.jsonl")
     lm.add_argument("--entries", default="data/processed/mcma-entries.jsonl")
     lm.add_argument("--fugue-lab", default=DEFAULT_FUGUE_LAB)
@@ -90,9 +94,12 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "llm":
         from . import llm
         if a.step == "prompts":
-            print(f"{llm.write_prompts(a.requests, a.out)} prompts -> {a.out}-prompts.jsonl")
+            print(f"{llm.write_prompts(a.requests, a.out, a.style, a.guide)} prompts -> {a.out}-prompts.jsonl")
+        elif a.step == "revise":
+            n = llm.write_revisions(a.from_prefix, a.out, a.pieces, os.path.abspath(a.fugue_lab), a.cli, a.guide)
+            print(f"{n} revision prompts -> {a.out}-prompts.jsonl")
         elif a.step == "ask":
-            print(llm.ask(a.out, a.backend, a.target, a.jobs, a.limit))
+            print(llm.ask(a.out, a.backend, a.target, a.jobs, a.limit, {int(x) for x in a.seeds.split(',')} if a.seeds else None))
         else:
             txt, sb, se = llm.rate(a.out, a.pieces, a.entries, os.path.abspath(a.fugue_lab), a.cli)
             print(txt)
