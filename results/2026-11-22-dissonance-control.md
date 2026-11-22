@@ -14,9 +14,11 @@ level becomes an input, and the test is controllability. Two targets per
 subject, nothing tuned on the test split:
 
 - **expo**: Bach's own exposition level. An oracle; it gives the ceiling.
-- **rest**: the level of the rest of the same fugue, times the development
-  split's exposition/rest ratio per voice count. This stands for a
-  composer stating the piece's character without the exposition itself.
+- **rest**: the level of the rest of the same fugue (its issues after the
+  exposition's end, over the bars after it), times the development split's
+  exposition/rest ratio per voice count. On the development split the ratio
+  leaves out the piece itself. This stands for a composer stating the
+  piece's character without the exposition itself.
 
     python -m fugue_research heldout --split test --target expo --out runs/arm-test-tgtexpo
     python -m fugue_research heldout --split test --target rest --out runs/arm-test-tgtrest
@@ -29,7 +31,7 @@ subject, nothing tuned on the test split:
 | expo: r(target, achieved) | 0.90 | 0.95 | 0.72 | 0.98 |
 | expo: mean abs error per bar | 0.11 | 0.05 | 0.20 | 0.10 |
 | expo: hit (within half a dissonance) | 49/85 | 64/95 | 23/50 | 21/45 |
-| rest: r(target, achieved) | 0.87 | 0.96 | 0.62 | 0.94 |
+| rest: r(target, achieved) | 0.86 | 0.97 | 0.62 | 0.95 |
 
 About 4 to 5.5 generations per request on average. Most misses are the count's granularity
 (one dissonance is about 0.07 per bar in a 15-bar exposition) or, in 3
@@ -43,16 +45,16 @@ Pooled per bar (engine arms / Bach). `total` sums every dissonance kind.
 
 | voices | subjects | kind | soft | tgtexpo | tgtrest | Bach |
 |---|---|---|---|---|---|---|
-| 3 | 17 | total | 0.56 | 0.57 | 0.60 | 0.54 |
+| 3 | 17 | total | 0.56 | 0.57 | 0.61 | 0.54 |
 | 3 | 17 | suspension | 0.29 | 0.19 | 0.24 | 0.25 |
 | 3 | 17 | passingTone | 0.10 | 0.12 | 0.11 | 0.10 |
 | 3 | 17 | retardation | 0.06 | 0.08 | 0.08 | 0.00 |
 | 3 | 17 | unexplainedDissonance | 0.01 | 0.00 | 0.00 | 0.04 |
-| 4 | 19 | total | 0.99 | 0.89 | 0.87 | 0.89 |
-| 4 | 19 | suspension | 0.50 | 0.39 | 0.37 | 0.34 |
+| 4 | 19 | total | 0.99 | 0.89 | 0.88 | 0.89 |
+| 4 | 19 | suspension | 0.50 | 0.39 | 0.40 | 0.34 |
 | 4 | 19 | passingTone | 0.16 | 0.19 | 0.18 | 0.17 |
 | 4 | 19 | retardation | 0.05 | 0.05 | 0.06 | 0.07 |
-| 4 | 19 | unexplainedDissonance | 0.00 | 0.00 | 0.01 | 0.02 |
+| 4 | 19 | unexplainedDissonance | 0.00 | 0.00 | 0.00 | 0.02 |
 
 Per subject (total dissonance per bar, seeds pooled):
 
@@ -60,10 +62,10 @@ Per subject (total dissonance per bar, seeds pooled):
 |---|---|---|---|---|---|---|
 | 3 | soft | 9 of 17 | +0.00 | 0.26 | 0.42 | 0.007 |
 | 3 | tgtexpo | 6 of 17 | -0.01 | 0.07 | 0.96 | 0.012 |
-| 3 | tgtrest | 9 of 17 | +0.03 | 0.20 | 0.67 | 0.012 |
+| 3 | tgtrest | 9 of 17 | +0.03 | 0.21 | 0.66 | 0.013 |
 | 4 | soft | 12 of 19 | +0.07 | 0.33 | 0.16 | 0.047 |
 | 4 | tgtexpo | 7 of 19 | -0.01 | 0.04 | 0.98 | 0.009 |
-| 4 | tgtrest | 9 of 19 | -0.00 | 0.20 | 0.53 | 0.008 |
+| 4 | tgtrest | 9 of 19 | -0.00 | 0.21 | 0.51 | 0.009 |
 
 ## test (WTC I)
 
@@ -82,9 +84,9 @@ Pooled per bar (engine arms / Bach). `total` sums every dissonance kind.
 | 3 | 10 | retardation | 0.02 | 0.02 | 0.02 | 0.02 |
 | 3 | 10 | unexplainedDissonance | 0.00 | 0.00 | 0.00 | 0.06 |
 | 4 | 9 | total | 1.42 | 1.48 | 1.23 | 1.55 |
-| 4 | 9 | suspension | 0.70 | 0.58 | 0.58 | 0.78 |
-| 4 | 9 | passingTone | 0.28 | 0.44 | 0.28 | 0.23 |
-| 4 | 9 | retardation | 0.07 | 0.06 | 0.05 | 0.09 |
+| 4 | 9 | suspension | 0.70 | 0.58 | 0.56 | 0.78 |
+| 4 | 9 | passingTone | 0.28 | 0.44 | 0.29 | 0.23 |
+| 4 | 9 | retardation | 0.07 | 0.06 | 0.06 | 0.09 |
 | 4 | 9 | unexplainedDissonance | 0.01 | 0.01 | 0.00 | 0.11 |
 
 Per subject (total dissonance per bar, seeds pooled):
@@ -99,7 +101,7 @@ Per subject (total dissonance per bar, seeds pooled):
 | 3 | tgtrest | 4 of 10 | -0.21 | 0.29 | 0.23 | 0.039 |
 | 4 | soft | 6 of 9 | +0.22 | 0.58 | 0.14 | 0.055 |
 | 4 | tgtexpo | 6 of 9 | +0.03 | 0.06 | 0.99 | 0.121 |
-| 4 | tgtrest | 6 of 9 | +0.07 | 0.38 | 0.56 | 0.166 |
+| 4 | tgtrest | 5 of 9 | +0.04 | 0.39 | 0.54 | 0.175 |
 
 Voice leading doesn't suffer: no parallel fifths in any arm; parallel
 octaves 0.002 per bar at most; unexplained dissonance at or below 0.007;
@@ -113,13 +115,13 @@ crossings within the soft arm's range.
    The mean absolute gap falls to 0.04–0.14 per bar. The pooled totals stay
    on Bach's.
 2. **With the rest-of-fugue target, the gain is real but bounded**:
-   0.67 / 0.53 (development), 0.23 / 0.56 (test). That's about the ceiling
+   0.66 / 0.51 (development), 0.23 / 0.54 (test). That's about the ceiling
    such a target allows: the exposition and the rest of a fugue correlate
-   only 0.62 (development) and 0.45 (test).
+   only 0.66 (development) and 0.46 (test).
 3. **The cost is the mix in 4 voices on the test set.** The offset raises
    passing tones more than suspensions (oracle: 0.44 vs Bach's 0.23
    passing tones, 0.58 vs 0.78 suspensions), so the kind-profile loss rises
-   from 0.055 to 0.12–0.17. On the development split the mix holds or
+   from 0.055 to 0.12–0.18. On the development split the mix holds or
    improves (0.047 → 0.009). Steering kinds separately, e.g. a suspension
    target alongside the total, is the obvious next refinement.
 4. For the paper, the claim becomes: no feature of the subject sets Bach's
@@ -127,3 +129,12 @@ crossings within the soft arm's range.
    with Bach's voice leading. The language-model baselines were only given
    Bach's average level, not a per-subject target, so they are not a
    like-for-like comparison with this arm.
+
+## Options
+
+Options for every table here: `beat` = the meter's beat, `bars` = none (the
+whole exposition), `suspensions` on, dissonances classified. Bach (and any
+language-model reply) is cropped to its exposition and read with the local
+key plan; engine expositions end at their last entry and use their own key
+plan. The rate summaries, with these options recorded, are in
+`results/arms/arm-<split>-<arm>-{bach,engine}.json`.

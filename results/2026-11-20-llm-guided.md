@@ -104,3 +104,12 @@ safeguards (false positives on the first sample of BWV 858, 860, 863, 868
 and 869), then the plan's session limit was hit. The 15 replies are kept in
 `runs/arm-test-llmguided-responses.jsonl`; `llm ask` resumes it. The GPT
 plain prompt was not run either.
+
+## Options
+
+Options for every table here: `beat` = the meter's beat, `bars` = none (the
+whole exposition), `suspensions` on, dissonances classified. Bach (and any
+language-model reply) is cropped to its exposition and read with the local
+key plan; engine expositions end at their last entry and use their own key
+plan. The rate summaries, with these options recorded, are in
+`results/arms/arm-<split>-<arm>-{bach,engine}.json`.

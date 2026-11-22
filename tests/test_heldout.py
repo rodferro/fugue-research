@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from fugue_research.heldout import build_requests, load_requests, save_requests, subject_request
+from fugue_research.heldout import build_requests, load_requests, rest_ratio, save_requests, subject_request
 
 
 def piece(num=4, den=4, beat=24, beats=4, voices=3, notes=None):
@@ -71,6 +71,20 @@ class SavedRequestsTest(unittest.TestCase):
             self.assertEqual([(q["id"], s) for q, s in bsrcs], [("x", 1), ("x", 2)])
             self.assertEqual(load_requests(path, {"x": p}, "test")[0], [])  # "" collection is dev
             self.assertEqual(load_requests(path, {})[2], {"x": "not in corpus"})
+
+
+class RestRatioTest(unittest.TestCase):
+    def test_leaves_the_piece_out_and_guards_zero(self):
+        v3 = [[{"pitch": 60, "start": 0, "dur": 1}]] * 3
+        pieces = {i: {"id": i, "collection": "wtc_ii", "voices": v3} for i in "abc"}
+        pieces["t"] = {"id": "t", "collection": "the_well-tempered_clavier_book_I", "voices": v3}
+        levels = {"a": {"expo": 1.0, "rest": 2.0}, "b": {"expo": 3.0, "rest": 2.0}, "c": {"expo": 0.5, "rest": None},
+                  "t": {"expo": 9.0, "rest": 9.0}}
+        self.assertEqual(rest_ratio(levels, pieces, "t", 3), 1.0)   # test piece: all dev pieces, (1+3)/2 / 2
+        self.assertEqual(rest_ratio(levels, pieces, "a", 3), 1.5)   # dev piece: itself left out, 3 / 2
+        self.assertIsNone(rest_ratio(levels, pieces, "a", 4))       # no dev pieces with 4 voices
+        zero = {"a": {"expo": 1.0, "rest": 0.0}, "b": {"expo": 1.0, "rest": 0.0}}
+        self.assertIsNone(rest_ratio(zero, pieces, "t", 3))
 
 
 if __name__ == "__main__":

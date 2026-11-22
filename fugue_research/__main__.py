@@ -109,6 +109,9 @@ def main(argv: list[str] | None = None) -> int:
             if se:
                 print(markdown(sb, "Bach's expositions"))
                 print(markdown(se, "Language model on Bach's subjects"))
+    elif a.cmd == "heldout" and a.requests and (a.target or a.arm != "soft" or a.rewards):
+        p.error("--requests reruns saved requests as they are; --target, --arm and --rewards only apply when "
+                "requests are built (they are recorded in the saved file)")
     elif a.cmd == "heldout":
         from .heldout import run as run_heldout
         import json as _json

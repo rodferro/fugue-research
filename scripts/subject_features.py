@@ -137,20 +137,33 @@ def main() -> None:
         xe = [r["f"][f] for r in dev if r["engine"] is not None]
         rs[f] = spearman(x, y)
         print(f"| {f} | {rs[f]:+.2f} | {spearman(x, ys):+.2f} | {spearman(xe, ye):+.2f} |")
-    print(f"\nengine vs Bach per subject (centred): {spearman(centred([r for r in dev if r['engine'] is not None], 'engine'), [v for r, v in zip(dev, y) if r['engine'] is not None]):+.2f}")
-    top = sorted(names, key=lambda f: -abs(rs[f]) if rs[f] == rs[f] else 0)[: a.top]
-    mu = {f: statistics.mean(r["f"][f] for r in dev) for f in top}
-    sd = {f: statistics.pstdev([r["f"][f] for r in dev]) or 1.0 for f in top}
-    z = lambda r: [(r["f"][f] - mu[f]) / sd[f] for f in top]  # noqa: E731
-    # leave-one-out on the first split
+    both = [r for r in dev if r["engine"] is not None]  # centre both sides on the same subjects
+    print(f"\nengine vs Bach per subject (centred, {len(both)} subjects): {spearman(centred(both, 'engine'), centred(both, 'bach')):+.2f}")
+
+    def select(rows: list[dict], ys: list[float]) -> tuple[list[str], dict, dict]:
+        r = {f: spearman([x["f"][f] for x in rows], ys) for f in names}
+        top = sorted(names, key=lambda f: -abs(r[f]) if r[f] == r[f] else 0)[: a.top]
+        mu = {f: statistics.mean(x["f"][f] for x in rows) for f in top}
+        sd = {f: statistics.pstdev([x["f"][f] for x in rows]) or 1.0 for f in top}
+        return top, mu, sd
+
+    def zs(row: dict, top: list[str], mu: dict, sd: dict) -> list[float]:
+        return [(row["f"][f] - mu[f]) / sd[f] for f in top]
+
+    # Leave-one-out with the whole procedure inside the loop: centring, feature choice, scaling and fit
+    # see only the other subjects.
     loo = []
     for i in range(len(dev)):
         rest = [r for j, r in enumerate(dev) if j != i]
-        yr = [v for j, v in enumerate(y) if j != i]
-        w = fit_linear([z(r) for r in rest], yr)
-        loo.append(sum(wi * xi for wi, xi in zip(w, z(dev[i]))))
-    w = fit_linear([z(r) for r in dev], y)
-    print(f"\nmodel on {top}: weights {[round(x, 3) for x in w]}; leave-one-out Spearman on {name0}: {spearman(loo, y):+.2f}")
+        yr = centred(rest, "bach")
+        top_i, mu_i, sd_i = select(rest, yr)
+        w_i = fit_linear([zs(r, top_i, mu_i, sd_i) for r in rest], yr)
+        loo.append(sum(wi * xi for wi, xi in zip(w_i, zs(dev[i], top_i, mu_i, sd_i))))
+    top, mu, sd = select(dev, y)
+    w = fit_linear([zs(r, top, mu, sd) for r in dev], y)
+    z = lambda r: zs(r, top, mu, sd)  # noqa: E731
+    print(f"\nmodel on {top}: weights {[round(x, 3) for x in w]}; leave-one-out Spearman on {name0} "
+          f"(features re-chosen in each fold): {spearman(loo, y):+.2f}")
     for name, rows in splits[1:]:
         yt = centred(rows, "bach")
         pred = [sum(wi * xi for wi, xi in zip(w, z(r))) for r in rows]

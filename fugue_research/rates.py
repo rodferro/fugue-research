@@ -21,6 +21,12 @@ from .keys import key_from_title, local_key_plan
 DEFAULT_CLI = "npx tsx src/cli/fugue-cli.ts"
 
 
+# Strong-beat dissonance as every rate table and target counts it: each treated kind, plus unexplained
+# dissonance and chromatic clash. (fugue-lab's expositionDissonance counts the same 12.)
+DISSONANCE_KINDS = ["suspension", "ornamentedSuspension", "retardation", "passingTone", "neighbourTone", "chordalSeventh",
+                    "appoggiatura", "escapeTone", "anticipation", "pedalPoint", "chromaticClash", "unexplainedDissonance"]
+
+
 class CliError(RuntimeError):
     pass
 

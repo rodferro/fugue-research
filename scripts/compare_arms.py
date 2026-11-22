@@ -13,10 +13,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import statistics
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from fugue_research.rates import DISSONANCE_KINDS  # noqa: E402
 
 KINDS = ["suspension", "ornamentedSuspension", "retardation", "passingTone", "neighbourTone", "chordalSeventh"]
-DISSONANCE = KINDS + ["appoggiatura", "escapeTone", "anticipation", "pedalPoint", "chromaticClash", "unexplainedDissonance"]
+DISSONANCE = DISSONANCE_KINDS
 SHOWN = ["suspension", "passingTone", "retardation", "unexplainedDissonance"]
 
 

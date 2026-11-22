@@ -18,7 +18,7 @@ import re
 import statistics
 
 from .keys import key_from_title
-from .rates import DEFAULT_CLI, RateOptions, build_request, compute_rates, run_cli
+from .rates import DEFAULT_CLI, DISSONANCE_KINDS, RateOptions, build_request, compute_rates, run_cli
 from .voices import meter_for
 
 
@@ -134,43 +134,56 @@ def split_of(piece: dict) -> str:
     return "test" if piece.get("collection", "").endswith("book_I") else "dev"
 
 
-LEVEL_KINDS = ["suspension", "ornamentedSuspension", "retardation", "passingTone", "neighbourTone", "chordalSeventh",
-               "appoggiatura", "escapeTone", "anticipation", "pedalPoint", "chromaticClash", "unexplainedDissonance"]
+def bach_levels(pieces: list[dict], expo_ends: dict, fugue_lab: str, cli: str, rest: bool = True) -> dict[str, dict]:
+    """Bach's strong-beat dissonance per bar, per piece.
 
-
-def bach_levels(pieces: list[dict], expo_ends: dict, fugue_lab: str, cli: str) -> dict[str, dict]:
-    """Bach's strong-beat dissonance per bar, per piece: in the exposition, and in the rest of the fugue
-    (the whole piece's counts minus the exposition's; None when fewer than 4 bars follow it)."""
+    "expo": the exposition, cropped and rated exactly as the held-out test rates it (None if it has no bars).
+    "rest": the rest of the fugue, from the full piece's report: issues at or after the exposition's end tick,
+    over the bars after it (None when fewer than 4 bars follow, or with rest=False). Pieces the report
+    fails on are left out."""
     reqs, ids = [], []
     for p in pieces:
         if p["id"] not in expo_ends:
             continue
         reqs.append(build_request(p, RateOptions(exposition=expo_ends))[0])
-        reqs.append(build_request(p, RateOptions())[0])
-        ids.append(p["id"])
+        if rest:
+            reqs.append(build_request(p, RateOptions())[0])
+        ids.append(p)
     res = run_cli(reqs, fugue_lab, cli)
+    step = 2 if rest else 1
     out = {}
-    for i, pid in enumerate(ids):
-        e, f = res[2 * i]["summary"], res[2 * i + 1]["summary"]
-        ce = sum(e["counts"].get(k, 0) for k in LEVEL_KINDS)
-        cf = sum(f["counts"].get(k, 0) for k in LEVEL_KINDS)
-        rest_bars = f["bars"] - e["bars"]
-        out[pid] = {"expo": ce / e["bars"] if e["bars"] else 0.0,
-                    "rest": (cf - ce) / rest_bars if rest_bars >= 4 else None}
+    for i, p in enumerate(ids):
+        er = res[step * i]
+        if "error" in er:
+            continue
+        e = er["summary"]
+        lv = {"expo": sum(e["counts"].get(k, 0) for k in DISSONANCE_KINDS) / e["bars"] if e["bars"] else None, "rest": None}
+        if rest and "error" not in res[step * i + 1]:
+            fr = res[step * i + 1]
+            end = expo_ends[p["id"]]
+            m = p["meter"]
+            bar = m["beatTicks"] * m["beatsPerBar"]
+            rest_bars = fr["summary"]["bars"] - end / bar
+            n = sum(1 for x in fr["issues"] if x["kind"] in DISSONANCE_KINDS and x["tick"] >= end)
+            lv["rest"] = n / rest_bars if rest_bars >= 4 else None
+        out[p["id"]] = lv
     return out
 
 
-def rest_ratios(levels: dict[str, dict], pieces: dict[str, dict], split: str = "dev") -> dict[int, float]:
-    """Per voice count, mean exposition level over mean rest-of-fugue level, on one split only (the dev split),
-    to turn a rest-of-fugue level into an exposition target."""
-    by: dict[int, list[tuple[float, float]]] = {}
-    for pid, lv in levels.items():
-        p = pieces[pid]
-        if lv["rest"] is None or split_of(p) != split:
-            continue
-        nv = len([v for v in p["voices"] if v])
-        by.setdefault(nv, []).append((lv["expo"], lv["rest"]))
-    return {nv: statistics.mean(e for e, _ in xs) / statistics.mean(r for _, r in xs) for nv, xs in by.items() if xs}
+def voices_of(piece: dict) -> int:
+    return len([v for v in piece["voices"] if v])
+
+
+def rest_ratio(levels: dict[str, dict], pieces: dict[str, dict], pid: str, nv: int, split: str = "dev") -> float | None:
+    """Mean exposition level over mean rest-of-fugue level for nv voices, on the dev split only, leaving out
+    `pid` itself, so a dev piece's target doesn't contain its own exposition. None if undefined."""
+    xs = [(lv["expo"], lv["rest"]) for q, lv in levels.items()
+          if q != pid and lv["expo"] is not None and lv["rest"] is not None
+          and split_of(pieces[q]) == split and voices_of(pieces[q]) == nv]
+    if not xs:
+        return None
+    rest_mean = statistics.mean(r for _, r in xs)
+    return statistics.mean(e for e, _ in xs) / rest_mean if rest_mean > 0 else None
 
 
 def build_requests(pieces: dict[str, dict], analyses: dict[str, dict], ref_lens: dict, seeds: int, split: str = "all",
@@ -237,13 +250,20 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
             # Bach's level as the target: "expo" = his exposition's own (the ceiling), "rest" = the rest of the
             # same fugue, scaled by the dev split's exposition/rest ratio (what the piece's character implies).
             expo_all = {a["id"]: a["exposition_end"] for a in analyses.values() if a.get("complete")}
-            levels = bach_levels(list(pieces.values()), expo_all, fugue_lab, cli)
-            ratios = rest_ratios(levels, pieces)
+            wanted = {p["id"] for p, _ in srcs}
+            if target == "rest":  # the ratio needs every dev piece, whatever the split being run
+                wanted |= {pid for pid, p in pieces.items() if split_of(p) == "dev"}
+            levels = bach_levels([pieces[i] for i in sorted(wanted) if i in pieces], expo_all, fugue_lab, cli, rest=target == "rest")
             keep_r, keep_s = [], []
             for req, (p, seed) in zip(reqs, srcs):
                 lv, nv = levels.get(p["id"]), req["settings"]["voices"]
-                t = None if lv is None else lv["expo"] if target == "expo" else (
-                    lv["rest"] * ratios[nv] if lv["rest"] is not None and nv in ratios else None)
+                if lv is None:
+                    t = None
+                elif target == "expo":
+                    t = lv["expo"]
+                else:
+                    ratio = rest_ratio(levels, pieces, p["id"], nv)
+                    t = lv["rest"] * ratio if lv["rest"] is not None and ratio is not None else None
                 if t is None:
                     skipped[p["id"]] = f"no {target} target"
                     continue
