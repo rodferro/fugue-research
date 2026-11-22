@@ -63,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
     h.add_argument("--split", choices=["all", "dev", "test"], default="all", help="test = WTC I, dev = the rest")
     h.add_argument("--rewards", default=None, help='JSON overrides per voice count, e.g. {"3": {"suspension": 2}}')
     h.add_argument("--arm", choices=["soft", "hard"], default="soft", help="hard = the engine's hard-constraint baseline, no rewards")
+    h.add_argument("--target", choices=["expo", "rest"], default=None, help="steer to Bach's level: his exposition's (ceiling) or the rest of the fugue's")
+    h.add_argument("--target-control", choices=["offset", "scale"], default="offset")
+    h.add_argument("--target-tolerance", type=float, default=None)
     h.add_argument("--cli", default=DEFAULT_CLI)
 
     lm = sub.add_parser("llm", help="language-model arm: prompts from saved heldout requests, ask, rate")
@@ -110,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         from .heldout import run as run_heldout
         import json as _json
         rw = {int(k): v for k, v in _json.loads(a.rewards).items()} if a.rewards else None
-        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw, a.requests, a.arm)
+        txt, sb, se = run_heldout(a.pieces, a.entries, a.refs, os.path.abspath(a.fugue_lab), a.cli, a.seeds, a.out, a.split, rw, a.requests, a.arm, a.target, a.target_control, a.target_tolerance)
         print(txt)
         print(markdown(sb, "Bach's expositions"))
         print(markdown(se, "Engine on Bach's subjects"))

@@ -18,7 +18,7 @@ import re
 import statistics
 
 from .keys import key_from_title
-from .rates import DEFAULT_CLI, RateOptions, compute_rates, run_cli
+from .rates import DEFAULT_CLI, RateOptions, build_request, compute_rates, run_cli
 from .voices import meter_for
 
 
@@ -134,6 +134,45 @@ def split_of(piece: dict) -> str:
     return "test" if piece.get("collection", "").endswith("book_I") else "dev"
 
 
+LEVEL_KINDS = ["suspension", "ornamentedSuspension", "retardation", "passingTone", "neighbourTone", "chordalSeventh",
+               "appoggiatura", "escapeTone", "anticipation", "pedalPoint", "chromaticClash", "unexplainedDissonance"]
+
+
+def bach_levels(pieces: list[dict], expo_ends: dict, fugue_lab: str, cli: str) -> dict[str, dict]:
+    """Bach's strong-beat dissonance per bar, per piece: in the exposition, and in the rest of the fugue
+    (the whole piece's counts minus the exposition's; None when fewer than 4 bars follow it)."""
+    reqs, ids = [], []
+    for p in pieces:
+        if p["id"] not in expo_ends:
+            continue
+        reqs.append(build_request(p, RateOptions(exposition=expo_ends))[0])
+        reqs.append(build_request(p, RateOptions())[0])
+        ids.append(p["id"])
+    res = run_cli(reqs, fugue_lab, cli)
+    out = {}
+    for i, pid in enumerate(ids):
+        e, f = res[2 * i]["summary"], res[2 * i + 1]["summary"]
+        ce = sum(e["counts"].get(k, 0) for k in LEVEL_KINDS)
+        cf = sum(f["counts"].get(k, 0) for k in LEVEL_KINDS)
+        rest_bars = f["bars"] - e["bars"]
+        out[pid] = {"expo": ce / e["bars"] if e["bars"] else 0.0,
+                    "rest": (cf - ce) / rest_bars if rest_bars >= 4 else None}
+    return out
+
+
+def rest_ratios(levels: dict[str, dict], pieces: dict[str, dict], split: str = "dev") -> dict[int, float]:
+    """Per voice count, mean exposition level over mean rest-of-fugue level, on one split only (the dev split),
+    to turn a rest-of-fugue level into an exposition target."""
+    by: dict[int, list[tuple[float, float]]] = {}
+    for pid, lv in levels.items():
+        p = pieces[pid]
+        if lv["rest"] is None or split_of(p) != split:
+            continue
+        nv = len([v for v in p["voices"] if v])
+        by.setdefault(nv, []).append((lv["expo"], lv["rest"]))
+    return {nv: statistics.mean(e for e, _ in xs) / statistics.mean(r for _, r in xs) for nv, xs in by.items() if xs}
+
+
 def build_requests(pieces: dict[str, dict], analyses: dict[str, dict], ref_lens: dict, seeds: int, split: str = "all",
                    rewards: dict | None = None) -> tuple[list[dict], list[tuple[dict, int]], dict]:
     reqs, srcs, skipped = [], [], {}
@@ -179,7 +218,8 @@ def load_requests(path: str, pieces: dict[str, dict], split: str = "all") -> tup
 
 def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, cli: str, seeds: int, out_prefix: str,
         split: str = "all", rewards: dict | None = None, requests_path: str | None = None,
-        arm: str = "soft") -> tuple[str, dict, dict]:
+        arm: str = "soft", target: str | None = None, target_control: str = "offset",
+        target_tolerance: float | None = None) -> tuple[str, dict, dict]:
     """arm "hard" asks the engine for its hard-constraint baseline (settings.constraints); saved requests keep their own arm."""
     from .ingest import read_pieces
 
@@ -193,17 +233,40 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
         if arm != "soft":
             for req in reqs:
                 req["settings"]["constraints"] = arm
+        if target:
+            # Bach's level as the target: "expo" = his exposition's own (the ceiling), "rest" = the rest of the
+            # same fugue, scaled by the dev split's exposition/rest ratio (what the piece's character implies).
+            expo_all = {a["id"]: a["exposition_end"] for a in analyses.values() if a.get("complete")}
+            levels = bach_levels(list(pieces.values()), expo_all, fugue_lab, cli)
+            ratios = rest_ratios(levels, pieces)
+            keep_r, keep_s = [], []
+            for req, (p, seed) in zip(reqs, srcs):
+                lv, nv = levels.get(p["id"]), req["settings"]["voices"]
+                t = None if lv is None else lv["expo"] if target == "expo" else (
+                    lv["rest"] * ratios[nv] if lv["rest"] is not None and nv in ratios else None)
+                if t is None:
+                    skipped[p["id"]] = f"no {target} target"
+                    continue
+                req["settings"].update({"targetDissonance": round(t, 4), "targetControl": target_control})
+                if target_tolerance is not None:
+                    req["settings"]["targetTolerance"] = target_tolerance
+                keep_r.append(req)
+                keep_s.append((p, seed))
+            reqs, srcs = keep_r, keep_s
     os.makedirs(os.path.dirname(os.path.abspath(out_prefix)), exist_ok=True)
     save_requests(out_prefix + "-requests.jsonl", reqs, srcs)
     res = run_cli(reqs, fugue_lab, cli, "generate")
     eng, failed = [], {}
     relax: dict[int, list[int]] = {}
+    steer: list[tuple[int, dict]] = []
     for (p, seed), r, req in zip(srcs, res, reqs):
         if "error" in r:
             failed[p["id"]] = r["error"]
             continue
         r["settingsMeter"] = req["settings"]["meter"]
         relax.setdefault(req["settings"]["voices"], []).append(r.get("hardRelaxations", 0))
+        if r.get("dissonance"):
+            steer.append((req["settings"]["voices"], r["dissonance"]))
         eng.append(engine_piece(p, r, seed))
     used = sorted({e["source"] for e in eng})
     with open(out_prefix + "-engine.jsonl", "w", encoding="utf-8") as f:
@@ -223,6 +286,13 @@ def run(pieces_path: str, entries_path: str, refs: str | None, fugue_lab: str, c
     if any(sum(v) for v in relax.values()):
         lines.append("hard-rule relaxations per exposition: " + ", ".join(
             f"{nv} voices {sum(v) / len(v):.2f} ({sum(1 for x in v if x)} of {len(v)} with any)" for nv, v in sorted(relax.items())))
+    for nv in sorted({v for v, _ in steer}):
+        ds = [d for v, d in steer if v == nv]
+        t, a = [d["target"] for d in ds], [d["achieved"] for d in ds]
+        r = statistics.correlation(t, a) if len(ds) > 2 and statistics.pstdev(t) and statistics.pstdev(a) else float("nan")
+        lines.append(f"target, {nv} voices: hit {sum(1 for d in ds if d['hit'])} of {len(ds)}, mean |achieved - target| "
+                     f"{statistics.mean(abs(x - y) for x, y in zip(a, t)):.2f}, r(target, achieved) {r:.2f}, mean tries "
+                     f"{statistics.mean(d['tries'] for d in ds):.1f} (engine's own measure)")
     if failed:
         lines.append(f"engine failed on {len(failed)}: " + "; ".join(f"{k}: {v}" for k, v in list(failed.items())[:5]))
     return "\n".join(lines), sb, se

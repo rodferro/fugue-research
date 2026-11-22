@@ -74,6 +74,9 @@ def compare(splits: list[tuple[str, list[str]]]) -> str:
                 es = {s: pooled(rs, DISSONANCE) for s, rs in by_source(rows).items() if s in bs}
                 ids = sorted(es)
                 d = [es[i] - bs[i] for i in ids]
+                if not d:
+                    out.append(f"| {nv} | {arm} | — | — | — | — | — |")
+                    continue
                 loss = sum((pooled(rows, [k]) - bk[k]) ** 2 for k in KINDS) + (pooled(rows, DISSONANCE) - bt) ** 2
                 out.append(f"| {nv} | {arm} | {sum(1 for x in d if x > 0)} of {len(d)} | {statistics.median(d):+.2f} | "
                            f"{statistics.mean(abs(x) for x in d):.2f} | {corr([es[i] for i in ids], [bs[i] for i in ids]):.2f} | {loss:.3f} |")
