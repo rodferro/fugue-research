@@ -98,5 +98,9 @@ parallels.)
 ## Not run
 
 Opus with the guided prompt, which would separate the model from the prompt
-(plain Opus vs guided GPT changes both). The GPT plain prompt was not run
-either.
+(plain Opus vs guided GPT changes both). It was started and stopped
+(2026-11-21) after 15 replies: 5 prompts were refused by Claude Code's
+safeguards (false positives on the first sample of BWV 858, 860, 863, 868
+and 869), then the plan's session limit was hit. The 15 replies are kept in
+`runs/arm-test-llmguided-responses.jsonl`; `llm ask` resumes it. The GPT
+plain prompt was not run either.
