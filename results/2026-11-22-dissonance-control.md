@@ -2,8 +2,9 @@
 
 Fugue Lab branch `dissonance-target` (on `hard-constraint-arm`):
 `settings.targetDissonance` searches a constant offset on every dissonance
-reward (`targetControl: "offset"`), up to 8 full generations per request,
-and keeps the attempt closest to the target. The engine counts with the
+reward (the default control), up to 8 full generations per request, and
+keeps the attempt closest to the target. It stops early within half a
+dissonance over the exposition, max(0.05, 0.5 / bars). The engine counts with the
 report's own measure (12 strong-beat kinds over the exposition, own key
 plan).
 
@@ -27,10 +28,10 @@ subject, nothing tuned on the test split:
 |---|---|---|---|---|
 | expo: r(target, achieved) | 0.90 | 0.95 | 0.72 | 0.98 |
 | expo: mean abs error per bar | 0.11 | 0.05 | 0.20 | 0.10 |
-| expo: hit within 0.05 | 46/85 | 58/95 | 18/50 | 19/45 |
+| expo: hit (within half a dissonance) | 49/85 | 64/95 | 23/50 | 21/45 |
 | rest: r(target, achieved) | 0.87 | 0.96 | 0.62 | 0.94 |
 
-3 to 6 generations per request. Most misses are the count's granularity
+About 4 to 5.5 generations per request on average. Most misses are the count's granularity
 (one dissonance is about 0.07 per bar in a 15-bar exposition) or, in 3
 voices, targets above what the engine reaches (it saturates near 0.9).
 
