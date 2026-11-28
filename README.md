@@ -10,6 +10,19 @@ voice-leading report is not reimplemented here: it runs in Fugue Lab's
 TypeScript engine through `fugue-cli`, so reference rates and generator scores
 come from the same code.
 
+## The story so far (notebook)
+
+`notebooks/fugue-research-story.ipynb` walks through the findings in order:
+the held-out test, Bach's dissonance, the baselines, why the subject doesn't
+predict the level, the dissonance control with bootstrap intervals, and the
+answer recount. It reads only committed files under `results/`, so it needs
+neither fugue-lab nor the MCMA data:
+
+```bash
+pip install -e '.[notebook]'
+jupyter lab notebooks/fugue-research-story.ipynb
+```
+
 ## Reference rates from Bach (milestone 3)
 
 1. **Get MCMA** (Multitrack Contrapuntal Music Archive: compressed MusicXML,

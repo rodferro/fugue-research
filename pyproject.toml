@@ -5,6 +5,10 @@ description = "Research harness for Fugue Lab: data pipeline, reference rates, e
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+# Only for notebooks/: the pipeline itself stays stdlib-only.
+notebook = ["jupyter", "pandas", "matplotlib"]
+
 [project.scripts]
 fugue-research = "fugue_research.__main__:main"
 
