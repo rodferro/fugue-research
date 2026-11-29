@@ -10,3 +10,6 @@ data/processed/*
 *.egg-info/
 # Scratch runs (heldout's default output); copy to results/ to keep one.
 runs/
+
+# Listening previews: regenerate with scripts/listening_examples.py
+listening/examples/**/*.mp3
