@@ -153,3 +153,11 @@ FUGUE_LAB=../fugue-lab python -m unittest discover -s tests -t .   # adds an eng
 
 The round trip generates fugues with the engine, writes MIDI, ingests it and
 checks that the report matches the engine's own, tick for tick.
+
+## License and data
+
+Code: MIT, see [LICENSE](LICENSE). MCMA itself is not committed (download it
+as described above). The committed files that contain note data adapted from
+MCMA (`listening/examples/` and the `results/heldout-*.jsonl` files) are under
+CC BY-NC-SA 4.0, like MCMA; see [DATA_LICENSE.md](DATA_LICENSE.md) for the
+list, the attribution and what was changed.
