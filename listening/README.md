@@ -5,6 +5,9 @@
 
     python scripts/listening_examples.py --out listening/examples
 
+The clips are adapted from MCMA and licensed CC BY-NC-SA 4.0; see
+[DATA_LICENSE.md](../DATA_LICENSE.md).
+
 | subject | voices | tempo (quarter) | Bach's level | untargeted engine | clip length |
 |---|---|---|---|---|---|
 | BWV 848, C♯ major | 3 | 80 | 1.09 per bar | 0.40 | 20–21 s |
