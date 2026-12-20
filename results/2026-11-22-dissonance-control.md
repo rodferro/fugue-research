@@ -35,7 +35,9 @@ subject, nothing tuned on the test split:
 
 About 4 to 5.5 generations per request on average. Most misses are the count's granularity
 (one dissonance is about 0.07 per bar in a 15-bar exposition) or, in 3
-voices, targets above what the engine reaches (it saturates near 0.9).
+voices, targets above what the engine can reach for that subject (a later
+sweep, 2026-12-20, found the highest reachable level in 3 voices ranges from
+0.67 to 2.61 per bar across subjects, median about 1.5).
 
 ## Against Bach
 
