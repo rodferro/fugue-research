@@ -6,8 +6,24 @@ from tests.midiwriter import conductor, notes_track, smf
 
 
 class MeterTest(unittest.TestCase):
+    # The shared table: fugue-lab's src/engine/engine.test.ts ("meter table matches
+    # fugue-research") checks the x/4 and x/8 rows against the engine's timeGrid.
+    # Keep the two in step: (numerator, denominator) -> (beat ticks, beats per bar)
+    # at 24 ticks per quarter.
+    SHARED_TABLE = {
+        (2, 2): (48, 2), (3, 2): (48, 3),
+        (2, 4): (24, 2), (3, 4): (24, 3), (4, 4): (24, 4),
+        (3, 8): (36, 1), (6, 8): (36, 2), (9, 8): (36, 3), (12, 8): (36, 4),
+        (6, 16): (18, 2), (12, 16): (18, 4),
+    }
+
+    def test_shared_meter_table(self):
+        for (n, d), want in self.SHARED_TABLE.items():
+            m = meter_for(n, d, 24)
+            self.assertEqual((m.beat_ticks, m.beats_per_bar), want, f"{n}/{d}")
+
     def test_simple_and_compound_meters(self):
-        cases = {(4, 4): (24, 4), (2, 2): (48, 2), (3, 4): (24, 3), (3, 8): (12, 3), (6, 8): (36, 2), (12, 8): (36, 4), (9, 16): (18, 3), (12, 16): (18, 4), (6, 4): (72, 2), (3, 2): (48, 3), (4, 2): (48, 4)}
+        cases = {(3, 16): (18, 1), (9, 16): (18, 3), (6, 4): (72, 2), (4, 2): (48, 4), (2, 8): (12, 2)}
         for (n, d), want in cases.items():
             m = meter_for(n, d, 24)
             self.assertEqual((m.beat_ticks, m.beats_per_bar), want, f"{n}/{d}")

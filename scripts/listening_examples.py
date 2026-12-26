@@ -22,6 +22,7 @@ import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from fugue_research.llm import reply_piece  # noqa: E402
+from fugue_research.voices import meter_for  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -118,7 +119,8 @@ def write_midi(path, clip, qbpm, name, program=6):
     tempo = round(60_000_000 / qbpm)
     meta = [(0, b"\xff\x03" + vlq(len(name.encode())) + name.encode()),
             (0, b"\xff\x51\x03" + tempo.to_bytes(3, "big")),
-            (0, b"\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24, 8]))]
+            # Clocks per metronome click = one metric beat (36 for the dotted quarter of x/8, as the engine writes).
+            (0, b"\xff\x58\x04" + bytes([num, den.bit_length() - 1, 24 * meter_for(num, den, tpq).beat_ticks // tpq, 8]))]
     tracks = [track(meta)]
     for ch, v in enumerate(clip["voices"]):
         ev = [(0, bytes([0xC0 | ch, program]))]

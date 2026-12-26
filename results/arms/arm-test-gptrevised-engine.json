@@ -32,10 +32,10 @@
         "medianPerBar": 0.0
       },
       "suspension": {
-        "count": 385,
-        "perBar": 0.4965,
-        "perPairBar": 0.1103,
-        "meanPerBar": 0.4844,
+        "count": 381,
+        "perBar": 0.4913,
+        "perPairBar": 0.1092,
+        "meanPerBar": 0.4816,
         "medianPerBar": 0.5
       },
       "ornamentedSuspension": {
@@ -53,24 +53,24 @@
         "medianPerBar": 0.0
       },
       "passingTone": {
-        "count": 33,
-        "perBar": 0.0426,
-        "perPairBar": 0.0095,
-        "meanPerBar": 0.044,
+        "count": 31,
+        "perBar": 0.04,
+        "perPairBar": 0.0089,
+        "meanPerBar": 0.0426,
         "medianPerBar": 0.0
       },
       "neighbourTone": {
-        "count": 26,
-        "perBar": 0.0335,
-        "perPairBar": 0.0074,
-        "meanPerBar": 0.0314,
+        "count": 25,
+        "perBar": 0.0322,
+        "perPairBar": 0.0072,
+        "meanPerBar": 0.0308,
         "medianPerBar": 0.0
       },
       "appoggiatura": {
-        "count": 41,
-        "perBar": 0.0529,
-        "perPairBar": 0.0117,
-        "meanPerBar": 0.0432,
+        "count": 40,
+        "perBar": 0.0516,
+        "perPairBar": 0.0115,
+        "meanPerBar": 0.0425,
         "medianPerBar": 0.0
       },
       "escapeTone": {
@@ -269,10 +269,10 @@
           "medianPerBar": 0.0
         },
         "suspension": {
-          "count": 144,
-          "perBar": 0.4084,
-          "perPairBar": 0.1361,
-          "meanPerBar": 0.4117,
+          "count": 140,
+          "perBar": 0.397,
+          "perPairBar": 0.1323,
+          "meanPerBar": 0.4062,
           "medianPerBar": 0.362
         },
         "ornamentedSuspension": {
@@ -290,24 +290,24 @@
           "medianPerBar": 0.0
         },
         "passingTone": {
-          "count": 10,
-          "perBar": 0.0284,
-          "perPairBar": 0.0095,
-          "meanPerBar": 0.033,
+          "count": 8,
+          "perBar": 0.0227,
+          "perPairBar": 0.0076,
+          "meanPerBar": 0.0302,
           "medianPerBar": 0.0
         },
         "neighbourTone": {
-          "count": 5,
-          "perBar": 0.0142,
-          "perPairBar": 0.0047,
-          "meanPerBar": 0.0133,
+          "count": 4,
+          "perBar": 0.0113,
+          "perPairBar": 0.0038,
+          "meanPerBar": 0.0119,
           "medianPerBar": 0.0
         },
         "appoggiatura": {
-          "count": 7,
-          "perBar": 0.0199,
-          "perPairBar": 0.0066,
-          "meanPerBar": 0.0234,
+          "count": 6,
+          "perBar": 0.017,
+          "perPairBar": 0.0057,
+          "meanPerBar": 0.022,
           "medianPerBar": 0.0
         },
         "escapeTone": {
@@ -507,10 +507,10 @@
           "medianPerBar": 0.0
         },
         "suspension": {
-          "count": 385,
-          "perBar": 0.4965,
-          "perPairBar": 0.1103,
-          "meanPerBar": 0.4844,
+          "count": 381,
+          "perBar": 0.4913,
+          "perPairBar": 0.1092,
+          "meanPerBar": 0.4816,
           "medianPerBar": 0.5
         },
         "ornamentedSuspension": {
@@ -528,24 +528,24 @@
           "medianPerBar": 0.0
         },
         "passingTone": {
-          "count": 33,
-          "perBar": 0.0426,
-          "perPairBar": 0.0095,
-          "meanPerBar": 0.044,
+          "count": 31,
+          "perBar": 0.04,
+          "perPairBar": 0.0089,
+          "meanPerBar": 0.0426,
           "medianPerBar": 0.0
         },
         "neighbourTone": {
-          "count": 26,
-          "perBar": 0.0335,
-          "perPairBar": 0.0074,
-          "meanPerBar": 0.0314,
+          "count": 25,
+          "perBar": 0.0322,
+          "perPairBar": 0.0072,
+          "meanPerBar": 0.0308,
           "medianPerBar": 0.0
         },
         "appoggiatura": {
-          "count": 41,
-          "perBar": 0.0529,
-          "perPairBar": 0.0117,
-          "meanPerBar": 0.0432,
+          "count": 40,
+          "perBar": 0.0516,
+          "perPairBar": 0.0115,
+          "meanPerBar": 0.0425,
           "medianPerBar": 0.0
         },
         "escapeTone": {

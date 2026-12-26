@@ -1,5 +1,7 @@
 # Spelled intervals and the rewarded engine (2026-11-18)
 
+Erratum 2026-12-26: 3/8 now beats once per bar, as in the engine; numbers updated.
+
 Fugue Lab from branch `reward-treated-dissonances` (dissonance rewards tuned
 toward Bach, then interval spelling: augmented/diminished intervals are
 dissonant and `chromaticClash` is an error). The report now needs a key plan;
@@ -14,8 +16,8 @@ so it is the check (all 63 fugues, meter beat):
 
 | key plan | chromatic clashes | per bar | unexplained per bar |
 |---|---|---|---|
-| detect (one key from all notes) | 10 | 0.002 | 0.049 |
-| title (one key from the title) | 8 | 0.002 | 0.049 |
+| detect (one key from all notes) | 10 | 0.002 | 0.048 |
+| title (one key from the title) | 8 | 0.002 | 0.048 |
 | local (bar by bar) | 6 | 0.001 | 0.046 |
 
 Bach almost never writes a chromatic clash (6 in 4,611 bars), which supports

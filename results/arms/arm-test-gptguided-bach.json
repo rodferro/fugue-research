@@ -53,10 +53,10 @@
         "medianPerBar": 0.0
       },
       "passingTone": {
-        "count": 39,
-        "perBar": 0.2175,
-        "perPairBar": 0.048,
-        "meanPerBar": 0.1572,
+        "count": 30,
+        "perBar": 0.1673,
+        "perPairBar": 0.037,
+        "meanPerBar": 0.1238,
         "medianPerBar": 0.0
       },
       "neighbourTone": {
@@ -290,10 +290,10 @@
           "medianPerBar": 0.0
         },
         "passingTone": {
-          "count": 17,
-          "perBar": 0.2102,
-          "perPairBar": 0.0701,
-          "meanPerBar": 0.163,
+          "count": 8,
+          "perBar": 0.0989,
+          "perPairBar": 0.033,
+          "meanPerBar": 0.0963,
           "medianPerBar": 0.035
         },
         "neighbourTone": {
@@ -528,10 +528,10 @@
           "medianPerBar": 0.0
         },
         "passingTone": {
-          "count": 39,
-          "perBar": 0.2175,
-          "perPairBar": 0.048,
-          "meanPerBar": 0.1572,
+          "count": 30,
+          "perBar": 0.1673,
+          "perPairBar": 0.037,
+          "meanPerBar": 0.1238,
           "medianPerBar": 0.0
         },
         "neighbourTone": {

@@ -50,13 +50,18 @@ def meter_for(numerator: int, denominator: int, tpq: int = DEFAULT_TPQ) -> Meter
     """Beat size and beats per bar for a time signature, on a grid of `tpq` ticks per quarter.
 
     Simple meters beat in the denominator unit (4/4 → 4 quarters, 2/2 → 2 halves,
-    3/8 → 3 eighths). Compound meters (6, 9, 12 ... beats) beat in dotted units
-    (6/8 → 2 dotted quarters, 12/16 → 4 dotted eighths, 6/4 → 2 dotted halves).
+    3/4 → 3 quarters, 3/2 → 3 halves). Compound meters beat in dotted units: a
+    numerator that is a multiple of 3 and either above 3 or over an eighth or
+    shorter (6/8 → 2 dotted quarters, 12/16 → 4 dotted eighths, 6/4 → 2 dotted
+    halves, and 3/8 → 1 dotted quarter, 3/16 → 1 dotted eighth). 3/8 beating
+    once per bar is Fugue Lab's reading (src/engine/model.ts, timeGrid); the
+    dissonance control steers by the engine, so the scores must agree with it.
+    tests/test_voices.py pins the table, and the engine's test mirrors it.
     """
     if numerator <= 0 or denominator <= 0:
         raise ValueError(f"invalid time signature {numerator}/{denominator}")
     unit = Fraction(4 * tpq, denominator)
-    compound = numerator > 3 and numerator % 3 == 0
+    compound = numerator % 3 == 0 and (numerator > 3 or denominator >= 8)
     beat = unit * 3 if compound else unit
     beats = numerator // 3 if compound else numerator
     if beat.denominator != 1:
